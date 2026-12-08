@@ -8,6 +8,7 @@ import CaseFiles from './pages/CaseFiles'
 import CaseFile from './pages/CaseFile'
 import Docket from './pages/Docket'
 import About from './pages/About'
+import { DispatchList, Dispatch } from './pages/Dispatches'
 
 // Admin bundle is lazy-loaded: it never ships to normal visitors.
 const Admin = lazy(() => import('./admin/Admin'))
@@ -25,19 +26,6 @@ function ScrollManager() {
     else window.scrollTo(0, 0)
   }, [pathname, hash])
   return null
-}
-
-// Placeholder until each page is rebuilt (Phase 3).
-function Pending({ title }) {
-  return (
-    <>
-      <section className="px-8 pt-16 pb-24">
-        <div className="kicker">IN PRODUCTION</div>
-        <h1 className="display text-hero mt-3.5">{title}</h1>
-      </section>
-      <Footer />
-    </>
-  )
 }
 
 function NotFound() {
@@ -70,8 +58,8 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/cases" element={<CaseFiles />} />
             <Route path="/cases/:slug" element={<CaseFile />} />
-            <Route path="/dispatches" element={<Pending title="Dispatches" />} />
-            <Route path="/dispatches/:slug" element={<Pending title="Dispatch" />} />
+            <Route path="/dispatches" element={<DispatchList />} />
+            <Route path="/dispatches/:slug" element={<Dispatch />} />
             <Route path="/docket" element={<Docket />} />
             <Route path="/about" element={<About />} />
             <Route path={ADMIN_PATH} element={<Admin />} />
