@@ -14,6 +14,18 @@ import { AboutView, BriefingsView, CasesView, DispatchesView, DocketView, MediaV
 */
 
 const IDLE_MS = 10 * 60 * 1000
+// Passkeys are bound to the Supabase relying party (cesarkdiab.com); they can't work on localhost.
+const PASSKEYS = /(^|\.)cesarkdiab\.com$/.test(location.hostname)
+const cancelled = (e) => /abort|cancel|notallowed/i.test(`${e?.code} ${e?.name} ${e?.message}`)
+// How this session was signed in, from the token's "amr" claim (e.g. password, totp, passkey).
+const methods = (session) => {
+  try {
+    const claims = JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))
+    return (claims.amr || []).map((a) => a.method).join(' + ') || 'unknown'
+  } catch {
+    return 'unknown'
+  }
+}
 
 const NAV = [
   ['h', 'CONTENT'],
@@ -109,6 +121,14 @@ function Login() {
     if (error) setErr('Authentication failed.') // deliberately generic
   }
 
+  async function passkey() {
+    setBusy(true)
+    setErr('')
+    const { error } = await supabase.auth.signInWithPasskey()
+    setBusy(false)
+    if (error && !cancelled(error)) setErr('Authentication failed.')
+  }
+
   return (
     <Gate kicker="DESK" title="Sign in" onSubmit={submit}>
       <label className="flex flex-col gap-1.5">
@@ -121,6 +141,18 @@ function Login() {
       </label>
       {err && <p role="alert" className="m-0 font-mono text-xs text-red">{err}</p>}
       <button className={`${BTN_PRIMARY} min-h-12`} disabled={busy}>{busy ? 'Verifying…' : 'Continue'}</button>
+      {PASSKEYS && (
+        <>
+          <div className="flex items-center gap-3 font-mono text-[11px] text-fg-5" aria-hidden="true">
+            <span className="flex-1 h-px bg-line" />
+            OR
+            <span className="flex-1 h-px bg-line" />
+          </div>
+          <button type="button" onClick={passkey} disabled={busy} className={`${BTN_GHOST} min-h-12`}>
+            Sign in with passkey
+          </button>
+        </>
+      )}
     </Gate>
   )
 }
@@ -422,7 +454,8 @@ function Security({ session, aal, refreshAal }) {
         <h2 className="m-0 mb-4 display text-[32px] tracking-[-0.03em]">This session</h2>
         {row('Signed in as', session.user.email)}
         {row('Last sign-in', session.user.last_sign_in_at ? new Date(session.user.last_sign_in_at).toLocaleString() : '—')}
-        {row('Verification', secured ? 'Password + authenticator code' : <span className="text-red">Password only</span>)}
+        {row('Signed in with', methods(session))}
+        {row('Security level', secured ? '2FA verified (aal2): can save' : <span className="text-red">Not 2FA verified (aal1): read only once v3-mfa.sql is on</span>)}
         {row('Idle sign-out', 'After 10 minutes')}
         <button type="button" onClick={() => confirm('Sign out on every device, including this one?') && supabase.auth.signOut({ scope: 'global' })} className={`${BTN_GHOST} mt-5`}>
           Sign out everywhere
@@ -481,6 +514,8 @@ function Security({ session, aal, refreshAal }) {
         )}
         {msg && <p role="status" className="mt-4 mb-0 font-mono text-xs text-fg-3">{msg}</p>}
       </section>
+
+      <Passkeys />
     </div>
   )
 }
@@ -562,5 +597,69 @@ function AuditLog() {
         </ol>
       )}
     </div>
+  )
+}
+
+// ---------------- PASSKEYS ----------------
+function Passkeys() {
+  const [list, setList] = useState(null)
+  const [msg, setMsg] = useState('')
+
+  const load = () => supabase.auth.passkey.list().then(({ data, error }) => (error ? setMsg(error.message) : setList(data || [])))
+  useEffect(() => {
+    if (PASSKEYS) load()
+  }, [])
+
+  async function add() {
+    setMsg('')
+    const { error } = await supabase.auth.registerPasskey()
+    if (error) return setMsg(cancelled(error) ? '' : error.message)
+    setMsg('Passkey added.')
+    load()
+  }
+
+  async function remove(p) {
+    if (!confirm(`Remove the passkey “${p.friendly_name || 'Passkey'}”? You can still sign in with your password and code.`)) return
+    const { error } = await supabase.auth.passkey.delete({ passkeyId: p.id })
+    setMsg(error ? error.message : 'Passkey removed.')
+    load()
+  }
+
+  return (
+    <section>
+      <h2 className="m-0 mb-4 display text-[32px] tracking-[-0.03em]">Passkeys</h2>
+      {!PASSKEYS ? (
+        <p className="m-0 text-fg-3 leading-relaxed">
+          Passkeys are tied to cesarkdiab.com, so they only work on the live Desk at cesarkdiab.com/admin. Here, sign in with your password and code.
+        </p>
+      ) : (
+        <>
+          <p className="m-0 mb-4 text-fg-3 leading-relaxed">
+            Sign in with Touch ID, Face ID, your phone or a security key instead of typing a password. Add one on each device you use; your
+            password and code still work as a fallback.
+          </p>
+          {!list ? (
+            <p className="font-mono text-xs text-fg-5">Loading…</p>
+          ) : (
+            list.map((p) => (
+              <div key={p.id} className="flex flex-wrap justify-between items-center gap-3 py-3 border-b border-line-soft">
+                <span>
+                  <span className="block font-semibold">{p.friendly_name || 'Passkey'}</span>
+                  <span className="font-mono text-[11px] text-fg-4">
+                    Added {new Date(p.created_at).toLocaleDateString()}
+                    {p.last_used_at && ` · last used ${new Date(p.last_used_at).toLocaleString()}`}
+                  </span>
+                </span>
+                <button type="button" onClick={() => remove(p)} className={`${BTN_GHOST} hover:border-red hover:text-red`}>Remove</button>
+              </div>
+            ))
+          )}
+          <button type="button" onClick={add} className={`${list?.length ? BTN_GHOST : BTN_PRIMARY} mt-4`}>
+            {list?.length ? '+ Add another passkey' : 'Add a passkey'}
+          </button>
+        </>
+      )}
+      {msg && <p role="status" className="mt-4 mb-0 font-mono text-xs text-fg-3">{msg}</p>}
+    </section>
   )
 }
