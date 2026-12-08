@@ -1,0 +1,154 @@
+import React, { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { getCases, TAG_COLORS } from '../lib/data'
+import { Footer, Stamp } from '../components/ui'
+
+const TYPES = ['RED', 'BLUE', 'DFIR', 'HW', 'BUILD']
+const TAB_LEFT = ['left-0', 'left-10', 'left-[90px]'] // staggered folder tabs
+const toggle = (on) => (on ? 'bg-white text-black' : 'bg-transparent text-white hover:bg-white/10')
+
+export default function CaseFiles() {
+  const [cases, setCases] = useState(null)
+  const [view, setView] = useState('FOLDERS')
+  const [params, setParams] = useSearchParams()
+  const filter = params.get('type') || 'ALL'
+
+  useEffect(() => {
+    getCases().then(setCases)
+  }, [])
+
+  const list = cases || []
+  const types = TYPES.filter((t) => list.some((c) => c.type === t)) // only offer filters that match something
+  const shown = list.filter((c) => filter === 'ALL' || c.type === filter)
+  const pick = (t) => setParams(t === 'ALL' ? {} : { type: t }, { replace: true })
+
+  return (
+    <>
+      <section className="px-8 pt-16 pb-9 flex flex-wrap justify-between items-end gap-8">
+        <div>
+          <div className="kicker">{list.length} FILES · OPERATIONS, LABS &amp; BUILDS</div>
+          <h1 className="mt-3.5 mb-0 display text-[clamp(60px,8.5vw,124px)] leading-[0.82] tracking-[-0.055em]">
+            Case
+            <br />
+            Files
+          </h1>
+        </div>
+        <p className="m-0 flex-[0_1_420px] font-serif text-xl leading-[1.5] text-fg-2">
+          Every project is kept like a case: what I was given, what I found or built, how I proved it, and what
+          should change. Pull a file to open it.
+        </p>
+      </section>
+
+      {list.length > 0 && (
+        <div className="sticky top-0 z-[3] bg-black border-y border-line px-8 py-3 flex flex-wrap justify-between gap-3 items-center font-mono text-xs">
+          <div className="flex flex-wrap gap-1.5 tracking-[0.08em]" role="group" aria-label="Filter by type">
+            {['ALL', ...types].map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => pick(t)}
+                aria-pressed={t === filter}
+                className={`min-h-10 px-3.5 border border-line-input inline-flex items-center gap-2 cursor-pointer ${toggle(t === filter)}`}
+              >
+                <span className="w-2 h-2" style={{ background: TAG_COLORS[t] || '#FFFFFF' }} aria-hidden="true" />
+                {t}
+              </button>
+            ))}
+          </div>
+          <div className="flex gap-1.5" role="group" aria-label="View">
+            {['FOLDERS', 'LIST'].map((v) => (
+              <button
+                key={v}
+                type="button"
+                onClick={() => setView(v)}
+                aria-pressed={v === view}
+                className={`min-h-10 px-3.5 border border-line-input cursor-pointer ${toggle(v === view)}`}
+              >
+                {v}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {cases && list.length === 0 && (
+        <section className="mx-8 my-10 border-t border-line pt-10 pb-24">
+          <p className="m-0 font-serif italic text-xl text-fg-4">The cabinet is empty for now. Files are being written up.</p>
+        </section>
+      )}
+
+      {view === 'FOLDERS' ? (
+        <section className="px-8 pt-14 pb-10 grid grid-cols-[repeat(auto-fill,minmax(min(380px,100%),1fr))] gap-x-8 gap-y-14">
+          {shown.map((c, n) => (
+            <Folder key={c.id} c={c} tab={TAB_LEFT[n % 3]} />
+          ))}
+        </section>
+      ) : (
+        <section className="m-8 border-t border-line">
+          {shown.map((c) => (
+            <Link
+              key={c.id}
+              to={`/cases/${c.slug}`}
+              className="flex flex-wrap items-center gap-x-8 gap-y-3 px-2 py-5 border-b border-line hover:bg-[#0F0F0F]"
+            >
+              <span className="flex-[0_0_72px] font-mono font-bold text-sm">{c.case_no}</span>
+              <span className="flex-[3_1_340px] display text-[26px] leading-none tracking-[-0.03em]">{c.title}</span>
+              <span className="flex-[2_1_200px] font-mono text-xs text-fg-4">{c.tools}</span>
+              <span className="flex-[0_0_80px] font-mono text-[11px] tracking-[0.1em]" style={{ color: TAG_COLORS[c.type] }}>
+                ■ {c.type}
+              </span>
+              <span className={`flex-[0_0_110px] font-mono font-bold text-xs tracking-[0.1em] ${c.status === 'CLOSED' ? 'text-red' : 'text-white'}`}>
+                {c.status}
+              </span>
+            </Link>
+          ))}
+        </section>
+      )}
+
+      <Footer />
+    </>
+  )
+}
+
+// A manila-style folder: tab, a sheet that slides up on hover, and the cover.
+function Folder({ c, tab }) {
+  const ease = 'transition-transform duration-300 ease-out'
+  return (
+    <Link to={`/cases/${c.slug}`} className="group relative block pt-[34px]">
+      <div className={`absolute z-[1] top-0 ${tab} w-[150px] h-10 bg-white text-black rounded-t-[10px] flex items-center justify-between px-3.5 font-mono font-bold text-[15px]`}>
+        <span>{c.case_no}</span>
+        <span className="w-2.5 h-2.5 rounded-full" style={{ background: TAG_COLORS[c.type] }} aria-hidden="true" />
+      </div>
+      <div
+        className={`absolute top-5 left-[18px] right-[18px] h-[90px] bg-sheet px-3.5 py-2.5 font-mono text-xs text-black truncate ${ease} group-hover:-translate-y-[26px] group-hover:-rotate-1 group-focus-visible:-translate-y-[26px]`}
+        aria-hidden="true"
+      >
+        RE: {c.title}
+      </div>
+      <div className={`relative bg-panel rounded-[0_6px_6px_6px] shadow-[inset_0_0_0_1px_#333,0_14px_30px_rgba(0,0,0,.45)] p-[22px] min-h-[300px] flex flex-col gap-3.5 ${ease} group-hover:translate-y-1`}>
+        <div className="bg-white text-black px-3.5 py-2.5 font-mono text-[13px] leading-[1.6] flex justify-between gap-3">
+          <span>
+            CASE NO. <b>{c.case_no}</b>
+            <br />
+            TYPE <b>{c.type}</b>
+          </span>
+          <span className="text-right">
+            {c.tools}
+            {c.opened && (
+              <>
+                <br />
+                OPENED {c.opened}
+              </>
+            )}
+          </span>
+        </div>
+        <h2 className="mt-1 mb-0 display text-[26px] leading-[0.98] tracking-[-0.03em]">{c.title}</h2>
+        <p className="m-0 font-mono text-sm leading-[1.6] text-fg-3">{c.summary}</p>
+        <div className="mt-auto flex justify-between items-end gap-3">
+          <span className="font-mono text-[11px] tracking-[0.1em] border-b-2 border-white pb-0.5">OPEN FILE →</span>
+          <Stamp status={c.status} className="text-[15px]" />
+        </div>
+      </div>
+    </Link>
+  )
+}
