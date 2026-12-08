@@ -32,37 +32,39 @@ select:focus-visible {
   outline-offset: 2px;
 }
 
-/* Mono label above headings: "CASE FILES", "BRIEFING" */
-.kicker {
-  @apply font-mono text-xs tracking-[0.14em] text-fg-4;
-}
+@layer components {
+  /* Mono label above headings: "CASE FILES", "BRIEFING" */
+  .kicker {
+    @apply font-mono text-xs tracking-[0.14em] text-fg-4;
+  }
 
-/* Uppercase display heading */
-.display {
-  @apply font-black uppercase;
-}
+  /* Uppercase display heading */
+  .display {
+    @apply font-black uppercase;
+  }
 
-/* Rubber stamp: CLOSED / IN PROGRESS */
-.stamp {
-  display: inline-block;
-  border: 3px solid currentColor;
-  padding: 4px 12px;
-  font-family: 'JetBrains Mono', monospace;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  transform: rotate(-7deg);
-}
+  /* Rubber stamp: CLOSED / IN PROGRESS */
+  .stamp {
+    display: inline-block;
+    border: 3px solid currentColor;
+    padding: 4px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    transform: rotate(-7deg);
+  }
 
-/* Striped stand-in where a photo or video goes */
-.ph {
-  background: repeating-linear-gradient(135deg, #0e0e0e 0 10px, #0a0a0a 10px 20px);
-}
+  /* Striped stand-in where a photo or video goes */
+  .ph {
+    background: repeating-linear-gradient(135deg, #0e0e0e 0 10px, #0a0a0a 10px 20px);
+  }
 
-/* Headline underline on story hover */
-.story:hover h3 {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
+  /* Headline underline on story hover */
+  .story:hover h3 {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
