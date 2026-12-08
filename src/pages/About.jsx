@@ -83,11 +83,11 @@ export default function About() {
             {of('org').map((r) => (
               <li key={r.id} className="flex flex-wrap gap-x-8 gap-y-2 py-[26px] border-b border-line">
                 <span className={`flex-[0_0_160px] font-mono text-xs ${tone(r.dates)}`}>{clean(r.dates)}</span>
-                <span className="flex-[1_1_420px]">
+                <div className="flex-[1_1_420px]">
                   <span className="block text-[26px] font-extrabold tracking-[-0.02em]">{r.role}</span>
                   <span className="block mt-1 text-fg-4">{r.org}</span>
-                  {detail(r) && <span className="block mt-2 font-serif text-lg text-fg-3">{detail(r)}</span>}
-                </span>
+                  <Details e={r} className="mt-2" />
+                </div>
               </li>
             ))}
           </ol>
@@ -164,7 +164,36 @@ function Greeting({ profile, about }) {
 }
 
 const tone = (when = '') => (/in progress/i.test(when) ? 'text-[#3DDC84]' : /now|present/i.test(when) ? 'text-red' : 'text-fg-4')
-const detail = (e) => clean(e.description) || (e.bullets || []).join(' · ')
+const detail = (e) => clean(e.description) || (e.bullets || []).map(clean).filter(Boolean).join(' · ')
+const points = (e) => (e.bullets || []).map(clean).filter(Boolean)
+
+// One line always visible; bullet points behind "Read more". With no line, the bullets show directly.
+function Details({ e, className = '' }) {
+  const line = clean(e.description)
+  const list = points(e)
+  const ul = (
+    <ul className="m-0 mt-3 pl-5 list-disc marker:text-fg-5 flex flex-col gap-1.5 font-serif text-lg leading-[1.5] text-fg-3">
+      {list.map((b, n) => <li key={n}>{b}</li>)}
+    </ul>
+  )
+  return (
+    <div className={`max-w-[760px] ${className}`}>
+      {line && <p className="m-0 font-serif text-lg leading-[1.55] text-fg-3">{line}</p>}
+      {list.length > 0 &&
+        (line ? (
+          <details className="group mt-2">
+            <summary className="inline-flex min-h-10 items-center cursor-pointer list-none [&::-webkit-details-marker]:hidden font-mono text-xs tracking-[0.08em] text-fg-3 hover:text-white">
+              <span className="group-open:hidden">+ READ MORE</span>
+              <span className="hidden group-open:inline">− LESS</span>
+            </summary>
+            {ul}
+          </details>
+        ) : (
+          ul
+        ))}
+    </div>
+  )
+}
 
 // Work history, newest first, on a vertical rail. A current role gets a red node.
 function Timeline({ rows, action }) {
@@ -188,7 +217,7 @@ function Timeline({ rows, action }) {
                 <span className={`sm:hidden block mb-1.5 font-mono text-xs ${tone(r.dates)}`}>{clean(r.dates)}</span>
                 <h3 className="m-0 text-[26px] leading-[1.1] font-extrabold tracking-[-0.02em]">{r.role}</h3>
                 <div className="mt-1.5 text-fg-4">{r.org}</div>
-                {detail(r) && <p className="mt-3 mb-0 max-w-[760px] font-serif text-lg leading-[1.55] text-fg-3">{detail(r)}</p>}
+                <Details e={r} className="mt-3" />
               </div>
             </li>
           )
