@@ -56,6 +56,7 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+          include-hidden-files: true # v5+ skips dot-folders otherwise, dropping /.well-known/security.txt
 
   deploy:
     needs: build
