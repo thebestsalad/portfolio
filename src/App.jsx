@@ -7,6 +7,7 @@ import Home from './pages/Home'
 import CaseFiles from './pages/CaseFiles'
 import CaseFile from './pages/CaseFile'
 import Docket from './pages/Docket'
+import About from './pages/About'
 
 // Admin bundle is lazy-loaded: it never ships to normal visitors.
 const Admin = lazy(() => import('./admin/Admin'))
@@ -72,7 +73,7 @@ export default function App() {
             <Route path="/dispatches" element={<Pending title="Dispatches" />} />
             <Route path="/dispatches/:slug" element={<Pending title="Dispatch" />} />
             <Route path="/docket" element={<Docket />} />
-            <Route path="/about" element={<Pending title="About" />} />
+            <Route path="/about" element={<About />} />
             <Route path={ADMIN_PATH} element={<Admin />} />
             {/* Old v2 links */}
             <Route path="/labs/*" element={<Navigate to="/cases" replace />} />

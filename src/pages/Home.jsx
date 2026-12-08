@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getCases, getDispatches, formatDate, TAG_COLORS } from '../lib/data'
+import { getCases, getDispatches, formatDate, clean, TAG_COLORS } from '../lib/data'
 import { useSettings } from '../lib/settings'
 import { Ticker, SectionHead, ContactBlock, Stamp, Media } from '../components/ui'
 
@@ -217,7 +217,7 @@ function Briefing({ roles, email }) {
           <div key={n} className="bg-black p-8 min-h-[200px] flex flex-col gap-3.5">
             <span className={`${mono} text-xs text-red`}>{String(n + 1).padStart(2, '0')}</span>
             <span className="text-[26px] leading-[1.15] font-bold tracking-[-0.02em]">{p.head}</span>
-            <span className="font-serif text-lg leading-[1.5] text-fg-3">{p.body}</span>
+            <span className="font-serif text-lg leading-[1.5] text-fg-3">{clean(p.body)}</span>
           </div>
         ))}
       </div>

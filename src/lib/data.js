@@ -191,5 +191,9 @@ export const getExperience = () =>
 export const getCertifications = () =>
   safeQuery(() => supabase.from('certifications').select('*').order('sort'), FALLBACK.certifications, true)
 
+// Seeded copy carries writing prompts like "[Your part, in one line.]".
+// Strip them from public prose; an all-prompt string becomes '' (callers hide it).
+export const clean = (text = '') => text.replace(/\s*\[[^\]]*\]/g, '').trim()
+
 export const formatDate = (d) =>
   d ? new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : ''
