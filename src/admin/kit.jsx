@@ -240,13 +240,17 @@ export function TableEditor({ table, title, schema, order = 'created_at', ascend
   const [dirty, setDirty] = useState(false)
   const [msg, setMsg] = useState('')
 
-  const load = async (keepId) => {
-    const { data, error } = await supabase.from(table).select('*').order(order, { ascending })
-    if (error) return setMsg(error.message)
-    setRows(data)
-    const want = keepId ?? initialId
-    if (want) setSel(data.find((r) => r.id === want) || null)
-  }
+  const load = (keepId) =>
+    supabase
+      .from(table)
+      .select('*')
+      .order(order, { ascending })
+      .then(({ data, error }) => {
+        if (error) return setMsg(error.message)
+        setRows(data)
+        const want = keepId ?? initialId
+        if (want) setSel(data.find((r) => r.id === want) || null)
+      })
   useEffect(() => {
     load()
   }, [table]) // eslint-disable-line react-hooks/exhaustive-deps

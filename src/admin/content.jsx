@@ -355,7 +355,6 @@ export function MediaView() {
       .list(folder, { limit: 500, sortBy: { column: 'created_at', order: 'desc' } })
       .then(({ data, error }) => (error ? setMsg(error.message) : setFiles((data || []).filter((f) => f.id))))
   useEffect(() => {
-    setFiles(null)
     load()
   }, [folder]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -369,7 +368,14 @@ export function MediaView() {
 
   return (
     <>
-      <SubTabs tabs={FOLDERS.map((f) => [f, f.toUpperCase()])} value={folder} onChange={setFolder} />
+      <SubTabs
+        tabs={FOLDERS.map((f) => [f, f.toUpperCase()])}
+        value={folder}
+        onChange={(f) => {
+          setFiles(null) // show "Loading…" while the new folder loads
+          setFolder(f)
+        }}
+      />
       <div className="px-8 py-6 flex flex-col gap-6">
         <div className="flex flex-wrap items-center gap-4">
           <UploadButton folder={folder} accept={`${IMAGE_TYPES},application/pdf`} label={`Upload to ${folder}`} onUploaded={(_, name) => { setMsg(`Uploaded ${name}`); load() }} />

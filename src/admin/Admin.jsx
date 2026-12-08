@@ -32,23 +32,25 @@ const NAV = [
 
 export default function Admin() {
   const [session, setSession] = useState(null)
-  const [ready, setReady] = useState(false)
+  const [ready, setReady] = useState(!supabase)
   const [aal, setAal] = useState(null)
 
   useEffect(() => {
-    if (!supabase) return setReady(true)
+    if (!supabase) return
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session)
       setReady(true)
     })
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      setSession(s)
+      if (event === 'SIGNED_OUT') setAal(null) // only here: a token refresh must not blank the Desk
+    })
     return () => sub.subscription.unsubscribe()
   }, [])
 
   const refreshAal = () => supabase.auth.mfa.getAuthenticatorAssuranceLevel().then(({ data }) => setAal(data))
   useEffect(() => {
     if (session) refreshAal()
-    else setAal(null)
   }, [session])
 
   if (!supabaseConfigured) {
