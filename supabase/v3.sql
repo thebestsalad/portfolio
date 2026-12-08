@@ -65,7 +65,7 @@ insert into site_settings (key, value) values
     {"value": "3.97", "label": "GPA · B.S. Computer Science, UTSA"},
     {"value": "2027", "label": "Graduating May · Cyber + Forensics"},
     {"value": "EN · AR", "label": "Native · plus working French"},
-    {"value": "GIA", "label": "Founded UTSA’s intelligence association"}
+    {"value": "GIA", "label": "President of UTSA’s intelligence association"}
   ]
 }$j$::jsonb),
 ('briefings', $j${
@@ -127,7 +127,7 @@ insert into site_settings (key, value) values
   "story": [
     "[Opening line in your own voice — where you come from and the first time you wanted to know how something really worked.]",
     "I’m a computer science student at UTSA, concentrating in cybersecurity with a minor in digital forensics, graduating in May 2027. [What pulled you toward forensics specifically.]",
-    "I founded the Global Intelligence Association at UTSA, built its web portal and war game simulator, and I’m building its newsroom next. I also train with the ACE program. [Why you build things instead of just joining them.]",
+    "I’m president of the Global Intelligence Association at UTSA. I built its web portal and war game simulator, and I’m building its newsroom next. I also train with the ACE program. [Why you build things instead of just joining them.]",
     "Lately I’m drawn to where evidence meets the law — whether what a machine says can be trusted in a courtroom. [Where you want to be in five years.]"
   ],
   "off_clock": [
