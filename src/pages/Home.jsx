@@ -56,11 +56,7 @@ function Hero({ first, rest, media, words = [], latest }) {
   return (
     <section className="px-8 pt-6">
       <div className="ph relative h-[600px] flex flex-col justify-end p-10 box-border overflow-hidden">
-        {media ? (
-          <Media src={media} className="absolute inset-0 w-full h-full" />
-        ) : (
-          <div className={`absolute top-6 left-6 ${mono} text-xs text-fg-4`}>[ FULL-BLEED VIDEO / PHOTO OF YOU AT WORK ]</div>
-        )}
+        {media && <Media src={media} className="absolute inset-0 w-full h-full" />}
         <div className="relative flex flex-wrap gap-10 items-end justify-between">
           <h1 className="m-0 display text-hero">
             {first}
