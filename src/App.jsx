@@ -1,16 +1,8 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react'
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { getSettings, FALLBACK } from './lib/data'
 import { Header, Footer, Loading } from './components/ui'
-import {
-  HomePage,
-  LabsPage,
-  LabDetailPage,
-  ExperiencePage,
-  CertificationsPage,
-  RecommendationsPage,
-  ContactPage
-} from './pages/public'
+import { SettingsContext } from './lib/settings'
 
 // Admin bundle is lazy-loaded: it never ships to normal visitors.
 const Admin = lazy(() => import('./admin/Admin'))
@@ -19,51 +11,75 @@ const Admin = lazy(() => import('./admin/Admin'))
 // remember: this is obscurity, the security lives in Supabase Auth + RLS.
 const ADMIN_PATH = '/console-7f3a'
 
-function ScrollToTop() {
-  const { pathname } = useLocation()
+// HashRouter URLs look like /#/about#story: the second hash is a section id.
+function ScrollManager() {
+  const { pathname, hash } = useLocation()
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
+    const el = hash && document.getElementById(hash.slice(1))
+    if (el) el.scrollIntoView()
+    else window.scrollTo(0, 0)
+  }, [pathname, hash])
   return null
+}
+
+// Placeholder until each page is rebuilt (Phase 3).
+function Pending({ title }) {
+  return (
+    <>
+      <section className="px-8 pt-16 pb-24">
+        <div className="kicker">IN PRODUCTION</div>
+        <h1 className="display text-hero mt-3.5">{title}</h1>
+      </section>
+      <Footer />
+    </>
+  )
+}
+
+function NotFound() {
+  return (
+    <>
+      <section className="px-8 py-24">
+        <div className="kicker">404</div>
+        <h1 className="display text-section mt-3.5">No such record</h1>
+      </section>
+      <Footer />
+    </>
+  )
 }
 
 export default function App() {
   const [settings, setSettings] = useState(FALLBACK.settings)
-  const location = useLocation()
-  const isAdmin = location.pathname.startsWith(ADMIN_PATH)
+  const isAdmin = useLocation().pathname.startsWith(ADMIN_PATH)
 
   useEffect(() => {
     getSettings().then(setSettings)
   }, [])
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <ScrollToTop />
-      {!isAdmin && <Header profile={settings.profile} />}
-      <main className="flex-1">
+    <SettingsContext.Provider value={settings}>
+      <ScrollManager />
+      {!isAdmin && <Header />}
+      <main>
         <Suspense fallback={<Loading />}>
           <Routes>
-            <Route path="/" element={<HomePage settings={settings} />} />
-            <Route path="/labs" element={<LabsPage />} />
-            <Route path="/labs/:slug" element={<LabDetailPage />} />
-            <Route path="/experience" element={<ExperiencePage />} />
-            <Route path="/certifications" element={<CertificationsPage />} />
-            <Route path="/recommendations" element={<RecommendationsPage />} />
-            <Route path="/contact" element={<ContactPage settings={settings} />} />
+            <Route path="/" element={<Pending title="Cesar K. Diab" />} />
+            <Route path="/cases" element={<Pending title="Case Files" />} />
+            <Route path="/cases/:slug" element={<Pending title="Case File" />} />
+            <Route path="/dispatches" element={<Pending title="Dispatches" />} />
+            <Route path="/dispatches/:slug" element={<Pending title="Dispatch" />} />
+            <Route path="/docket" element={<Pending title="The Docket" />} />
+            <Route path="/about" element={<Pending title="About" />} />
             <Route path={ADMIN_PATH} element={<Admin />} />
-            <Route
-              path="*"
-              element={
-                <div className="max-w-4xl mx-auto px-4 py-24 text-center">
-                  <p className="font-mono text-xs text-faint uppercase tracking-[0.25em]">404</p>
-                  <h1 className="display text-3xl text-ink mt-2">No such record</h1>
-                </div>
-              }
-            />
+            {/* Old v2 links */}
+            <Route path="/labs/*" element={<Navigate to="/cases" replace />} />
+            <Route path="/experience" element={<Navigate to="/about" replace />} />
+            <Route path="/certifications" element={<Navigate to="/about" replace />} />
+            <Route path="/recommendations" element={<Navigate to="/about" replace />} />
+            <Route path="/contact" element={<Navigate to="/#contact" replace />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
       </main>
-      {!isAdmin && <Footer profile={settings.profile} />}
-    </div>
+    </SettingsContext.Provider>
   )
 }

@@ -1,183 +1,131 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { sha256Hex } from '../lib/data'
+import { useSettings } from '../lib/settings'
 
 // ---------------- HEADER ----------------
-export function Header({ profile }) {
-  const [open, setOpen] = useState(false)
-  const links = [
-    { to: '/labs', label: 'Labs' },
-    { to: '/experience', label: 'Experience' },
-    { to: '/certifications', label: 'Certifications' },
-    { to: '/recommendations', label: 'Recommendations' },
-    { to: '/contact', label: 'Contact' }
-  ]
+const NAV = [
+  { to: '/cases', label: 'Case Files' },
+  { to: '/dispatches', label: 'Dispatches' },
+  { to: '/docket', label: 'The Docket' },
+  { to: '/about', label: 'About' },
+  { to: '/#contact', label: 'Contact', plain: true }
+]
+
+export function Header() {
   const navCls = ({ isActive }) =>
-    `font-mono text-xs uppercase tracking-widest px-3 py-2 transition-colors ${
-      isActive ? 'text-accent' : 'text-dim hover:text-ink'
-    }`
+    isActive ? 'underline underline-offset-[6px] hover:opacity-70' : 'hover:opacity-70'
   return (
-    <header className="sticky top-0 z-40 bg-carbon/85 backdrop-blur border-b border-line">
-      <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
-        <Link to="/" className="flex items-center gap-2 group">
-          <span className="w-2 h-2 rounded-full bg-accent group-hover:animate-pulse" aria-hidden="true" />
-          <span className="font-mono text-sm text-ink tracking-tight">
-            cesarkdiab<span className="text-faint">.com</span>
-          </span>
-        </Link>
-        <nav className="hidden md:flex items-center">
-          {links.map((l) => (
+    <header className="flex flex-wrap items-center justify-between gap-4 px-8 py-[22px] text-[15px] border-b border-line">
+      <Link to="/" className="text-[17px] font-black tracking-[0.02em] hover:opacity-70">
+        CKD
+      </Link>
+      <nav aria-label="Main" className="flex flex-wrap gap-x-7 gap-y-2">
+        {NAV.map((l) =>
+          l.plain ? (
+            <Link key={l.to} to={l.to} className="hover:opacity-70">
+              {l.label}
+            </Link>
+          ) : (
             <NavLink key={l.to} to={l.to} className={navCls}>
               {l.label}
             </NavLink>
-          ))}
-          {profile?.resume_url && (
-            <a href={profile.resume_url} target="_blank" rel="noreferrer" className="btn-primary ml-3">
-              Resume
-            </a>
-          )}
-        </nav>
-        <button
-          className="md:hidden btn-ghost"
-          onClick={() => setOpen((o) => !o)}
-          aria-expanded={open}
-          aria-label="Toggle navigation"
-        >
-          {open ? 'Close' : 'Menu'}
-        </button>
-      </div>
-      {open && (
-        <nav className="md:hidden border-t border-line bg-panel px-4 py-3 flex flex-col">
-          {links.map((l) => (
-            <NavLink key={l.to} to={l.to} className={navCls} onClick={() => setOpen(false)}>
-              {l.label}
-            </NavLink>
-          ))}
-          {profile?.resume_url && (
-            <a href={profile.resume_url} target="_blank" rel="noreferrer" className="btn-primary mt-2 self-start">
-              Resume
-            </a>
-          )}
-        </nav>
-      )}
+          )
+        )}
+      </nav>
     </header>
   )
 }
 
-// ---------------- FOOTER ----------------
-export function Footer({ profile }) {
+// ---------------- TICKER ----------------
+export function Ticker({ label, items }) {
+  if (!items?.length) return null
   return (
-    <footer className="border-t border-line mt-24">
-      <div className="max-w-6xl mx-auto px-4 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <p className="font-mono text-xs text-faint">
-          © {new Date().getFullYear()} {profile?.name || 'Cesar K. Diab'} · evidence-first, report-driven
-        </p>
-        <div className="flex items-center gap-4 font-mono text-xs">
-          {profile?.socials?.github && (
-            <a className="text-dim hover:text-accent" href={profile.socials.github} target="_blank" rel="noreferrer">
-              GitHub
-            </a>
-          )}
-          {profile?.socials?.linkedin && (
-            <a className="text-dim hover:text-accent" href={profile.socials.linkedin} target="_blank" rel="noreferrer">
-              LinkedIn
-            </a>
-          )}
-          {profile?.email && (
-            <a className="text-dim hover:text-accent" href={`mailto:${profile.email}`}>
-              Email
-            </a>
-          )}
-        </div>
-      </div>
-    </footer>
+    <div className="border-b border-line px-8 py-2.5 flex flex-wrap items-center gap-x-8 gap-y-2 font-mono text-xs tracking-[0.04em] text-fg-3">
+      <span className="inline-flex items-center gap-2 font-medium text-white">
+        <span className="w-2 h-2 rounded-full bg-red" aria-hidden="true" />
+        {label}
+      </span>
+      {items.map((t, i) => (
+        <span key={i}>{t}</span>
+      ))}
+    </div>
   )
 }
 
-// ---------------- SECTION ----------------
-export function Section({ id, eyebrow, title, action, children }) {
+// ---------------- SECTION HEAD ----------------
+// Heavy white rule, big uppercase title, optional kicker above and action right.
+// Smaller variant (About, Case File findings): size="text-[44px] leading-[0.9] tracking-[-0.045em]"
+export function SectionHead({ title, kicker, action, className = 'mb-10', size = 'text-section' }) {
   return (
-    <section id={id} className="scroll-mt-20 py-14">
-      <div className="max-w-6xl mx-auto px-4">
-        <div className="flex items-end justify-between gap-4 border-b border-line pb-3 mb-8">
-          <div>
-            {eyebrow && <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-faint">{eyebrow}</p>}
-            <h2 className="display text-2xl sm:text-3xl text-ink mt-1">{title}</h2>
-          </div>
-          {action}
-        </div>
-        {children}
+    <div className={`flex flex-wrap items-end justify-between gap-4 border-t-4 border-white pt-[18px] ${className}`}>
+      <div>
+        {kicker && <div className="kicker mb-2.5">{kicker}</div>}
+        <h2 className={`m-0 display ${size}`}>{title}</h2>
       </div>
+      {action}
+    </div>
+  )
+}
+
+// ---------------- CONTACT BLOCK + FOOTERS ----------------
+// "Open a line →" closer used on Home and About; includes the footer row.
+export function ContactBlock({ label = 'Tips, leads & opportunities' }) {
+  const { profile } = useSettings()
+  return (
+    <section id="contact" className="px-8 pb-10 scroll-mt-4">
+      <a href={`mailto:${profile.email}`} className="block border-t border-white pt-7 hover:opacity-70">
+        <div className="font-serif italic text-xl text-fg-4">{label}</div>
+        <div className="display text-contact mt-2">Open a line →</div>
+      </a>
+      <FooterRow className="mt-16" withLocation />
     </section>
   )
 }
 
-// ---------------- EVIDENCE TAG + HASH ----------------
-export const EvidenceTag = ({ children }) => <span className="evidence-tag">{children}</span>
-
-export function HashStrip({ input, prefix = 'sha256' }) {
-  const [hash, setHash] = useState('')
-  useEffect(() => {
-    let live = true
-    sha256Hex(input || '').then((h) => live && setHash(h))
-    return () => {
-      live = false
-    }
-  }, [input])
-  if (!hash) return null
+export function Footer({ note }) {
   return (
-    <p className="hash-strip" title={`SHA-256 of "${input}"`}>
-      {prefix}:{hash.slice(0, 32)}…
-    </p>
+    <footer className="border-t border-line p-8">
+      <FooterRow note={note} />
+    </footer>
   )
 }
 
-// ---------------- CASE CARD (labs) ----------------
-export function CaseCard({ lab, caseNo }) {
+function FooterRow({ className = '', note, withLocation }) {
+  const { profile } = useSettings()
+  const s = profile.socials || {}
   return (
-    <Link
-      to={`/labs/${lab.slug}`}
-      className="group block bg-panel border border-line rounded-lg overflow-hidden hover:border-accent/50 transition-colors"
-    >
-      <div className="aspect-[16/9] bg-panel2 relative overflow-hidden">
-        {lab.cover_url ? (
-          <img
-            src={lab.cover_url}
-            alt={lab.title}
-            className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform"
-            loading="lazy"
-          />
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center font-mono text-faint text-xs">
-            [ no cover image ]
-          </div>
-        )}
-        <div className="absolute top-3 left-3">
-          <EvidenceTag>{caseNo}</EvidenceTag>
-        </div>
+    <div className={`flex flex-wrap justify-between gap-7 text-sm text-fg-4 ${className}`}>
+      <span>
+        © {new Date().getFullYear()} {profile.name}
+        {withLocation && profile.location && ` · ${profile.location}`}
+        {note && ` · ${note}`}
+      </span>
+      <div className="flex flex-wrap gap-7">
+        {s.github && <a href={s.github} className="text-fg-4 hover:text-white">GitHub</a>}
+        {s.linkedin && <a href={s.linkedin} className="text-fg-4 hover:text-white">LinkedIn</a>}
+        <a href={`mailto:${profile.email}`} className="text-fg-4 hover:text-white">{profile.email}</a>
       </div>
-      <div className="p-5">
-        <div className="flex flex-wrap gap-2 mb-3">
-          {lab.category && (
-            <span className="font-mono text-[10px] uppercase tracking-wider text-manila border border-manilaDim/50 rounded px-2 py-0.5">
-              {lab.category}
-            </span>
-          )}
-          {(lab.tags || []).map((t) => (
-            <span key={t} className="font-mono text-[10px] uppercase tracking-wider text-accent/80 border border-accent/25 rounded px-2 py-0.5">
-              {t}
-            </span>
-          ))}
-        </div>
-        <h3 className="display text-lg text-ink group-hover:text-accent transition-colors">{lab.title}</h3>
-        <p className="mt-2 text-sm text-dim line-clamp-3">{lab.summary}</p>
-        <div className="mt-4 pt-3 border-t border-line flex items-center justify-between gap-3">
-          <HashStrip input={lab.title} />
-          <span className="font-mono text-[10px] text-faint whitespace-nowrap">{lab.lab_date || ''}</span>
-        </div>
-      </div>
-    </Link>
+    </div>
   )
+}
+
+// ---------------- SMALL PIECES ----------------
+export const Stamp = ({ status, className = 'text-lg' }) => (
+  <span className={`stamp ${status === 'CLOSED' ? 'text-red' : 'text-white'} ${className}`}>{status}</span>
+)
+
+// Striped stand-in for a missing photo; shows the image once there is one.
+export function Media({ src, alt = '', label, className = '' }) {
+  if (src) return <img src={src} alt={alt} className={`object-cover ${className}`} />
+  return (
+    <div className={`ph flex items-center justify-center text-center font-mono text-xs text-fg-5 ${className}`}>
+      {label}
+    </div>
+  )
+}
+
+export function Loading() {
+  return <p className="font-mono text-xs text-fg-5 py-16 text-center animate-pulse">[ loading… ]</p>
 }
 
 // ---------------- MARKDOWN-LITE (safe, no HTML injection) ----------------
@@ -185,15 +133,15 @@ export function MarkdownLite({ text }) {
   if (!text) return null
   const blocks = text.split(/\n{2,}/)
   return (
-    <div className="space-y-4 text-dim leading-relaxed">
+    <div className="space-y-5 font-serif text-[21px] leading-[1.55] text-fg-2">
       {blocks.map((block, i) => {
         const lines = block.split('\n')
         if (lines.every((l) => l.trim().startsWith('- '))) {
           return (
-            <ul key={i} className="list-none space-y-1.5">
+            <ul key={i} className="list-none space-y-2">
               {lines.map((l, j) => (
-                <li key={j} className="flex gap-2">
-                  <span className="text-accent font-mono select-none">›</span>
+                <li key={j} className="flex gap-3">
+                  <span className="text-red font-mono select-none" aria-hidden="true">—</span>
                   <span>{l.trim().slice(2)}</span>
                 </li>
               ))}
@@ -202,14 +150,14 @@ export function MarkdownLite({ text }) {
         }
         if (block.startsWith('## ')) {
           return (
-            <h3 key={i} className="display text-lg text-ink pt-2">
+            <h3 key={i} className="pt-4 font-sans display text-[30px] leading-none tracking-[-0.035em] text-white">
               {block.slice(3)}
             </h3>
           )
         }
         if (block.startsWith('```') && block.endsWith('```')) {
           return (
-            <pre key={i} className="bg-panel2 border border-line rounded p-4 font-mono text-xs text-ink overflow-x-auto">
+            <pre key={i} className="bg-well border border-line p-5 font-mono text-sm leading-[1.7] text-[#D8D8D8] whitespace-pre-wrap overflow-x-auto">
               {block.replace(/^```\w*\n?/, '').replace(/```$/, '')}
             </pre>
           )
@@ -234,21 +182,9 @@ export function Modal({ open, onClose, children }) {
   }, [open, onClose])
   if (!open) return null
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-carbon/80 backdrop-blur-sm"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-    >
-      <div
-        className="w-full max-w-xl max-h-[85vh] overflow-y-auto bg-panel border border-line rounded-lg p-6 sm:p-8 relative"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button
-          onClick={onClose}
-          aria-label="Close"
-          className="absolute top-4 right-4 font-mono text-dim hover:text-ink text-sm border border-line rounded px-2 py-0.5"
-        >
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80" onClick={onClose} role="dialog" aria-modal="true">
+      <div className="w-full max-w-xl max-h-[85vh] overflow-y-auto bg-panel border border-line-strong p-8 relative" onClick={(e) => e.stopPropagation()}>
+        <button onClick={onClose} aria-label="Close" className="absolute top-4 right-4 min-w-11 min-h-11 border border-line-input font-mono text-sm hover:bg-white hover:text-black">
           ×
         </button>
         {children}
@@ -257,27 +193,23 @@ export function Modal({ open, onClose, children }) {
   )
 }
 
-// ---------------- FILE / LINK LIST (inside modals) ----------------
+// ---------------- FILE / LINK LIST ----------------
 export function FileList({ files, title = 'Attached material' }) {
   if (!files?.length) return null
   return (
     <div className="mt-6">
-      <p className="font-mono text-[11px] uppercase tracking-widest text-faint border-b border-line pb-2">{title}</p>
-      <ul className="mt-3 space-y-2">
+      <p className="kicker border-b border-line pb-2">{title}</p>
+      <ul className="mt-3">
         {files.map((f, i) => (
-          <li key={i} className="flex items-center justify-between gap-4 bg-panel2 border border-line rounded px-3 py-2">
-            <span className="font-mono text-sm text-ink truncate">{f.label}</span>
-            <span className="flex gap-3 whitespace-nowrap">
-              <a href={f.url} target="_blank" rel="noreferrer" className="font-mono text-xs text-accent hover:underline">View</a>
-              <a href={f.url} download className="font-mono text-xs text-dim hover:text-ink hover:underline">Download</a>
+          <li key={i} className="flex items-center justify-between gap-4 border-b border-line-soft py-3">
+            <span className="font-mono text-sm truncate">{f.label}</span>
+            <span className="flex gap-4 whitespace-nowrap font-mono text-xs">
+              <a href={f.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">View</a>
+              <a href={f.url} download className="text-fg-4 hover:text-white">Download</a>
             </span>
           </li>
         ))}
       </ul>
     </div>
   )
-}
-
-export function Loading() {
-  return <p className="font-mono text-xs text-faint py-16 text-center animate-pulse">[ loading… ]</p>
 }
