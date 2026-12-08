@@ -232,11 +232,13 @@ const ABOUT_SCHEMA = [
   ] },
   { key: 'portrait_url', label: 'Portrait (empty = profile photo)', type: 'image', folder: 'about' },
   { key: 'story', label: 'The story (first paragraph is the large lead)', type: 'strings', rows: 4 },
-  { key: 'education', label: 'Education (last line of Path)', type: 'object', of: [
+  { key: 'education', label: 'Education (its own section)', type: 'object', of: [
     { key: 'degree', label: 'Degree', type: 'text' },
     { key: 'school', label: 'School', type: 'text' },
     { key: 'grad', label: 'Graduation', type: 'text' },
-    { key: 'gpa', label: 'GPA', type: 'text' }
+    { key: 'gpa', label: 'GPA', type: 'text' },
+    { key: 'focus', label: 'Concentration / minor', type: 'text', wide: true },
+    { key: 'coursework', label: 'Relevant coursework', type: 'strings' }
   ] },
   { key: 'off_clock', label: 'Off the clock', type: 'list', title: (o) => o.label, of: [
     { key: 'label', label: 'Caption', type: 'text', wide: true },

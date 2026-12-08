@@ -22,7 +22,7 @@ export default function About() {
   }, [])
 
   const of = (kind) => exp.filter((e) => (e.kind || 'work') === kind)
-  const credentials = toCredentials(certs, of('award'), about.education)
+  const credentials = toCredentials(certs, of('award'))
 
   const story = (about.story || []).map(clean).filter(Boolean)
   const offClock = (about.off_clock || []).filter((o) => clean(o.label))
@@ -60,6 +60,8 @@ export default function About() {
           )
         }
       />
+
+      <Education edu={about.education} />
 
       {credentials.length > 0 && (
         <section id="credentials" className="px-8 pb-[104px]">
@@ -228,17 +230,44 @@ function Timeline({ rows, action }) {
   )
 }
 
-// Degree first, then certifications and awards.
-function toCredentials(certs = [], awards = [], edu) {
+// Degree, school and GPA, with focus and coursework when filled in.
+function Education({ edu }) {
+  if (!edu?.degree) return null
+  const coursework = (edu.coursework || []).map(clean).filter(Boolean)
+  return (
+    <section id="education" className="px-8 pb-[104px]">
+      <SectionHead title="Education" size={SMALL_HEAD} className="mb-8" />
+      <div className="flex flex-wrap gap-x-8 gap-y-6 py-[26px] border-y border-line">
+        <span className="flex-[0_0_160px] font-mono text-xs text-fg-4 pt-2">{edu.grad && `→ ${edu.grad.toUpperCase()}`}</span>
+        <div className="flex-[999_1_420px] min-w-0">
+          <h3 className="m-0 text-[32px] leading-[1.05] font-extrabold tracking-[-0.02em]">{edu.degree}</h3>
+          <div className="mt-1.5 text-lg text-fg-4">{edu.school}</div>
+          {clean(edu.focus) && <p className="mt-3 mb-0 font-serif text-xl text-fg-2">{clean(edu.focus)}</p>}
+          {coursework.length > 0 && (
+            <>
+              <div className="kicker mt-7 mb-3">RELEVANT COURSEWORK</div>
+              <ul className="m-0 p-0 list-none flex flex-wrap gap-2">
+                {coursework.map((c) => (
+                  <li key={c} className="px-3 py-1.5 border border-line-strong font-mono text-xs text-fg-2">{c}</li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+        {edu.gpa && (
+          <div className="flex-[0_0_auto] text-right">
+            <div className="text-[64px] leading-none font-black tracking-[-0.04em]">{edu.gpa}</div>
+            <div className="mt-2 font-mono text-xs text-fg-4">GPA</div>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
+// Certifications, then awards filed under Path.
+function toCredentials(certs = [], awards = []) {
   const out = []
-  if (edu?.degree) {
-    out.push({
-      when: edu.grad ? `EDUCATION · → ${edu.grad.toUpperCase()}` : 'EDUCATION',
-      title: edu.degree,
-      issuer: edu.school,
-      detail: edu.gpa ? `GPA ${edu.gpa}` : ''
-    })
-  }
   for (const c of certs) {
     out.push({
       when: c.status === 'In progress' ? 'IN PROGRESS' : c.issued || 'CERTIFIED',
