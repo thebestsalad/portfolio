@@ -5,6 +5,9 @@ updates:
     directory: /
     schedule: { interval: weekly }
     groups:
+      # ESLint's packages depend on each other's versions; they only install together.
+      eslint:
+        patterns: ['eslint', '@eslint/*', 'eslint-plugin-*', 'globals']
       minor-and-patch:
         update-types: [minor, patch]
   - package-ecosystem: github-actions
