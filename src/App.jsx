@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { getSettings, FALLBACK } from './lib/data'
 import { Header, Footer, Loading } from './components/ui'
 import { SettingsContext } from './lib/settings'
+import Home from './pages/Home'
 
 // Admin bundle is lazy-loaded: it never ships to normal visitors.
 const Admin = lazy(() => import('./admin/Admin'))
@@ -62,7 +63,7 @@ export default function App() {
       <main>
         <Suspense fallback={<Loading />}>
           <Routes>
-            <Route path="/" element={<Pending title="Cesar K. Diab" />} />
+            <Route path="/" element={<Home />} />
             <Route path="/cases" element={<Pending title="Case Files" />} />
             <Route path="/cases/:slug" element={<Pending title="Case File" />} />
             <Route path="/dispatches" element={<Pending title="Dispatches" />} />

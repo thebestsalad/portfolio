@@ -41,58 +41,6 @@ export const SEED = {
       }
     }
   },
-  categories: [
-    { id: 'seed-cat-1', name: 'Digital Forensics', sort: 1 },
-    { id: 'seed-cat-2', name: 'Offensive Security', sort: 2 },
-    { id: 'seed-cat-3', name: 'Tooling & Crypto', sort: 3 }
-  ],
-  labs: [
-    {
-      id: 'seed-1',
-      category: 'Digital Forensics',
-      slug: 'dfir-windows-memory-triage',
-      title: 'DFIR Case Study: Windows Memory Triage',
-      summary: 'Acquired live RAM, parsed memory artifacts, and extracted credential and session traces to reconstruct user activity.',
-      description: '## Objective\nDemonstrate volatile evidence handling and a rapid triage playbook for small IR teams.\n\n## Method\n- Captured volatile memory and validated integrity (SHA-256)\n- Enumerated processes, network sockets, and credential material\n- Outlined an incident timeline and recommended containment steps',
-      cover_url: '',
-      tags: ['DFIR', 'Memory', 'Volatility'],
-      links: { repo: '', writeup: '' },
-      files: [],
-      published: true,
-      featured: true,
-      lab_date: '2025-01-12'
-    },
-    {
-      id: 'seed-2',
-      category: 'Tooling & Crypto',
-      slug: 'crypto-xor-csv-decryptor',
-      title: 'Crypto Cracker: XOR CSV Decryptor',
-      summary: 'Python tooling that scores key sizes via normalized Hamming distance and recovers repeating-key XOR on CSV datasets.',
-      description: '## Objective\nRecover plaintext from repeating-key XOR ciphertext and document safe handling of sensitive data.\n\n## Method\n- Implemented key-length scoring with normalized Hamming distance\n- Recovered the keystream and decrypted multiple samples\n- Benchmarked against known tools and added rule-based post-processing',
-      cover_url: '',
-      tags: ['Crypto', 'XOR', 'Python'],
-      links: { repo: '', writeup: '' },
-      files: [],
-      published: true,
-      featured: true,
-      lab_date: '2024-12-08'
-    },
-    {
-      id: 'seed-3',
-      category: 'Offensive Security',
-      slug: 'htb-blue-eternalblue',
-      title: 'HTB: Blue (EternalBlue)',
-      summary: 'Enumerated SMB, confirmed MS17-010, reproduced the exploit in a controlled lab, and documented artifacts.',
-      description: '## Scope\nWindows target assessment via SMB enumeration, vulnerability confirmation, safe exploit reproduction, and artifact capture.\n\n## Notes\nLessons learned documented for detection and containment.',
-      cover_url: '',
-      tags: ['HTB', 'Windows', 'Exploitation'],
-      links: { repo: '', writeup: '' },
-      files: [],
-      published: true,
-      featured: false,
-      lab_date: '2025-02-02'
-    }
-  ],
   experience: [
     {
       id: 'seed-e1',
@@ -158,38 +106,31 @@ export const SEED = {
       files: [],
       sort: 2
     }
-  ],
-  recommendations: [
-    {
-      id: 'seed-r1',
-      author: 'Add your first recommendation',
-      role: 'From the admin console',
-      org: '',
-      body: 'Recommendation notes from professors, supervisors, and collaborators appear here once added.',
-      file_url: '',
-      files: [],
-      published: true,
-      sort: 1
-    }
   ]
 }
 
 // ---------------- FALLBACK ----------------
 // Supabase down or paused -> last snapshot of live content (scripts/snapshot.mjs) -> seed.
+// The seed holds only real profile facts; case files and dispatches have no seed.
 const mergeSettings = (base, rows = []) => {
   const out = { ...base }
   for (const row of rows) out[row.key] = { ...out[row.key], ...row.value }
   return out
 }
-export const FALLBACK = { ...SEED, ...snapshot, settings: mergeSettings(SEED.settings, snapshot.settings) }
+export const FALLBACK = { labs: [], dispatches: [], ...SEED, ...snapshot, settings: mergeSettings(SEED.settings, snapshot.settings) }
+
+// Case-file type colours (dots, labels, filters).
+export const TAG_COLORS = { RED: '#FF3B30', BLUE: '#5AB0FF', DFIR: '#F5A524', HW: '#B794F6', BUILD: '#3DDC84' }
 
 // ---------------- FETCHERS ----------------
-async function safeQuery(fn, fallback) {
+// Falls back only when Supabase errors. An empty result is real ("nothing published"),
+// except for tables whose seed holds real facts (emptyFallsBack).
+async function safeQuery(fn, fallback, emptyFallsBack = false) {
   if (!supabase) return fallback
   try {
     const { data, error } = await fn()
     if (error) throw error
-    return data && (Array.isArray(data) ? data.length : true) ? data : fallback
+    return emptyFallsBack && !data?.length ? fallback : data
   } catch (e) {
     console.warn('[data] falling back to snapshot:', e.message)
     return fallback
@@ -208,44 +149,34 @@ export async function getSettings() {
   }
 }
 
-export const getLabs = () =>
+// Case files live in the labs table.
+export const getCases = () =>
   safeQuery(
-    () => supabase.from('labs').select('*').eq('published', true).order('lab_date', { ascending: false }),
+    () => supabase.from('labs').select('*').eq('published', true).order('case_no'),
     FALLBACK.labs
   )
 
-export const getCategories = () =>
-  safeQuery(() => supabase.from('lab_categories').select('*').order('sort'), FALLBACK.categories)
+export const getCase = async (slug) => (await getCases()).find((c) => c.slug === slug) || null
 
-export const getLab = async (slug) => {
-  const labs = await getLabs()
-  return labs.find((l) => l.slug === slug) || null
-}
-
-export const getExperience = () =>
-  safeQuery(() => supabase.from('experience').select('*').order('sort'), FALLBACK.experience)
-
-export const getCertifications = () =>
-  safeQuery(() => supabase.from('certifications').select('*').order('sort'), FALLBACK.certifications)
-
-export const getRecommendations = () =>
+export const getDispatches = () =>
   safeQuery(
-    () => supabase.from('recommendations').select('*').eq('published', true).order('sort'),
-    FALLBACK.recommendations
+    () =>
+      supabase
+        .from('dispatches')
+        .select('*')
+        .eq('published', true)
+        .order('published_at', { ascending: false, nullsFirst: false })
+        .order('created_at', { ascending: false }),
+    FALLBACK.dispatches
   )
 
-// ---------------- UTIL ----------------
-export async function sha256Hex(text) {
-  try {
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
-    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('')
-  } catch {
-    return ''
-  }
-}
+export const getDispatch = async (slug) => (await getDispatches()).find((d) => d.slug === slug) || null
 
-export function caseNumber(item, idx) {
-  const d = item.lab_date ? new Date(item.lab_date) : new Date()
-  const yr = Number.isNaN(d.getTime()) ? new Date().getFullYear() : d.getFullYear()
-  return `CASE-${yr}-${String(idx + 1).padStart(3, '0')}`
-}
+export const getExperience = () =>
+  safeQuery(() => supabase.from('experience').select('*').order('sort'), FALLBACK.experience, true)
+
+export const getCertifications = () =>
+  safeQuery(() => supabase.from('certifications').select('*').order('sort'), FALLBACK.certifications, true)
+
+export const formatDate = (d) =>
+  d ? new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : ''

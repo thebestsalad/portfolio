@@ -21,13 +21,6 @@ export default {
         panel: '#111111', // folder body
         well: '#0A0A0A', // code panes, inputs
         sheet: '#E8E8E8', // paper peeking out of a folder
-        tag: {
-          RED: '#FF3B30',
-          BLUE: '#5AB0FF',
-          HW: '#B794F6',
-          DFIR: '#F5A524',
-          BUILD: '#3DDC84'
-        }
       },
       fontFamily: {
         sans: ['"Inter Tight"', 'system-ui', 'sans-serif'],
