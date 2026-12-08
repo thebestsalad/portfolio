@@ -1,5 +1,5 @@
 import React from 'react'
-import { useSettings } from '../lib/settings'
+import { useSettings, useTitle } from '../lib/settings'
 import { Footer, MarkdownLite } from '../components/ui'
 
 // Update UPDATED and the text whenever a feature changes what the site stores or sends.
@@ -42,6 +42,7 @@ Found a vulnerability? Email ${email} before disclosing it. Please don’t test 
 When this page changes, the date at the top changes with it.`
 
 export default function Privacy() {
+  useTitle('Privacy & terms')
   const { profile } = useSettings()
   return (
     <>

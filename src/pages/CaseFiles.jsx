@@ -2,12 +2,14 @@ import React, { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { getCases, TAG_COLORS } from '../lib/data'
 import { Footer, Stamp } from '../components/ui'
+import { useTitle } from '../lib/settings'
 
 const TYPES = ['RED', 'BLUE', 'DFIR', 'HW', 'BUILD']
 const TAB_LEFT = ['left-0', 'left-10', 'left-[90px]'] // staggered folder tabs
 const toggle = (on) => (on ? 'bg-white text-black' : 'bg-transparent text-white hover:bg-white/10')
 
 export default function CaseFiles() {
+  useTitle('Case Files')
   const [cases, setCases] = useState(null)
   const [view, setView] = useState('FOLDERS')
   const [params, setParams] = useSearchParams()

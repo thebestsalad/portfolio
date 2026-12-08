@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getDispatches, getMatters, formatDate } from '../lib/data'
-import { useSettings } from '../lib/settings'
+import { useSettings, useTitle } from '../lib/settings'
+import { NotFound } from './Errors'
 import { Footer, Loading, MarkdownLite, Media, SectionHead } from '../components/ui'
 
 const byline = (d, author) => [`By ${author}`, formatDate(d.published_at), d.read_time].filter(Boolean).join(' · ')
@@ -10,6 +11,7 @@ const byline = (d, author) => [`By ${author}`, formatDate(d.published_at), d.rea
 export function DispatchList() {
   const { profile } = useSettings()
   const [items, setItems] = useState(null)
+  useTitle('Dispatches')
 
   useEffect(() => {
     getDispatches().then(setItems)
@@ -89,21 +91,11 @@ export function Dispatch() {
     getDispatches().then(setItems)
     getMatters().then(setMatters)
   }, [])
+  useTitle(items?.find((x) => x.slug === slug)?.title || (items ? 'Not found' : 'Dispatches'))
 
   if (!items) return <Loading />
   const d = items.find((x) => x.slug === slug)
-  if (!d) {
-    return (
-      <>
-        <section className="px-8 py-24">
-          <div className="kicker">NO RECORD</div>
-          <h1 className="display text-section mt-3.5 mb-8">Story not found</h1>
-          <Link to="/dispatches" className="font-mono text-xs underline underline-offset-4">← All dispatches</Link>
-        </section>
-        <Footer />
-      </>
-    )
-  }
+  if (!d) return <NotFound title="Story not found" what="dispatch" />
   const matter = matters.find((m) => m.slug === d.matter)
   const more = items.filter((x) => x !== d).slice(0, 3)
   const legal = d.docket || d.matter

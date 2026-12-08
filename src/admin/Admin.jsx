@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react'
 import { supabase, supabaseConfigured } from '../lib/supabase'
+import { useTitle } from '../lib/settings'
 import { BTN_GHOST, BTN_PRIMARY, BTN_RED, INPUT, LABEL, PROMPT } from './kit'
 import { AboutView, BriefingsView, CasesView, DispatchesView, DocketView, MediaView, SettingsView } from './content'
 
 /*
-  The Desk. Lives at /#/admin (see App.jsx); not linked from the site.
+  The Desk. Lives at /admin (see App.jsx); not linked from the site.
   Security lives in Supabase:
   - Authentication: Supabase Auth, password then an authenticator-app code (TOTP).
   - Authorization: Row Level Security. After supabase/v3-mfa.sql, every write needs a
@@ -31,6 +32,7 @@ const NAV = [
 ]
 
 export default function Admin() {
+  useTitle('Desk')
   const [session, setSession] = useState(null)
   const [ready, setReady] = useState(!supabase)
   const [aal, setAal] = useState(null)
@@ -252,7 +254,7 @@ function Desk({ session, aal, refreshAal }) {
             <div className="font-mono text-xs text-fg-4 tracking-[0.08em]">
               DESK / <span className="text-white">{label.toUpperCase()}</span>
             </div>
-            <a href="#/" target="_blank" rel="noreferrer" className={`${BTN_GHOST} inline-flex items-center font-mono text-xs`}>VIEW SITE ↗</a>
+            <a href="/" target="_blank" rel="noreferrer" className={`${BTN_GHOST} inline-flex items-center font-mono text-xs`}>VIEW SITE ↗</a>
           </div>
           {!secured && route.view !== 'security' && (
             <div className="px-8 py-3 bg-red text-black flex flex-wrap justify-between items-center gap-3 font-semibold">

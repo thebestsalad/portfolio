@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getCases, getDispatches, formatDate, clean, TAG_COLORS } from '../lib/data'
-import { useSettings } from '../lib/settings'
+import { useSettings, useTitle } from '../lib/settings'
 import { Ticker, SectionHead, ContactBlock, Stamp, Media } from '../components/ui'
 
 const mono = 'font-mono'
 
 export default function Home() {
+  useTitle()
   const { profile, home = {}, briefings = {} } = useSettings()
   const [cases, setCases] = useState([])
   const [dispatches, setDispatches] = useState([])

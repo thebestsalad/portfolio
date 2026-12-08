@@ -347,7 +347,7 @@ export function TableEditor({ table, title, schema, order = 'created_at', ascend
                   </label>
                 )}
                 {publicPath && sel.id && sel.published && (
-                  <a href={`#${publicPath(sel)}`} target="_blank" rel="noreferrer" className={`${BTN_GHOST} inline-flex items-center`}>View ↗</a>
+                  <a href={publicPath(sel)} target="_blank" rel="noreferrer" className={`${BTN_GHOST} inline-flex items-center`}>View ↗</a>
                 )}
                 {sel.id && <button type="button" onClick={remove} className={`${BTN_GHOST} hover:border-red hover:text-red`}>Delete</button>}
                 <button type="button" onClick={save} disabled={!dirty} className={BTN_RED}>Save</button>

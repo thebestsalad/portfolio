@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getCases, TAG_COLORS } from '../lib/data'
 import { Footer, Loading, MarkdownLite, Media, SectionHead } from '../components/ui'
+import { useTitle } from '../lib/settings'
+import { NotFound } from './Errors'
 
 const LENS = {
   red: { label: 'ATTACKER VIEW', color: '#FF3B30' },
@@ -15,21 +17,11 @@ export default function CaseFile() {
   useEffect(() => {
     getCases().then(setCases)
   }, [])
+  useTitle(cases?.find((c) => c.slug === slug)?.title || (cases ? 'Not found' : 'Case Files'))
 
   if (!cases) return <Loading />
   const idx = cases.findIndex((c) => c.slug === slug)
-  if (idx < 0) {
-    return (
-      <>
-        <section className="px-8 py-24">
-          <div className="kicker">NO RECORD</div>
-          <h1 className="display text-section mt-3.5 mb-8">File not found</h1>
-          <Link to="/cases" className="font-mono text-xs underline underline-offset-4">← All case files</Link>
-        </section>
-        <Footer />
-      </>
-    )
-  }
+  if (idx < 0) return <NotFound title="Case not found" what="case file" />
   const c = cases[idx]
   const next = cases.length > 1 ? cases[(idx + 1) % cases.length] : null
   const steps = c.steps || []

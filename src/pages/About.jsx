@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { getCertifications, getExperience, clean } from '../lib/data'
-import { useSettings } from '../lib/settings'
+import { useSettings, useTitle } from '../lib/settings'
 import { ContactBlock, Media, SectionHead } from '../components/ui'
 
 const LANGS = [
@@ -11,6 +11,7 @@ const LANGS = [
 const SMALL_HEAD = 'text-[44px] leading-[0.9] tracking-[-0.045em]'
 
 export default function About() {
+  useTitle('About')
   const { profile, about = {} } = useSettings()
   const [exp, setExp] = useState([])
   const [certs, setCerts] = useState([])

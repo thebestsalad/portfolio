@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { getDispatches, getMatters, formatDate } from '../lib/data'
-import { useSettings } from '../lib/settings'
+import { useSettings, useTitle } from '../lib/settings'
 import { Footer, Media, SectionHead, Ticker } from '../components/ui'
 
 const RULINGS = [
@@ -13,6 +13,7 @@ const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
 const STORE = 'docket-rulings' // visitor's own rulings, kept in their browser only
 
 export default function Docket() {
+  useTitle('The Docket')
   const { profile, docket = {} } = useSettings()
   const [matters, setMatters] = useState([])
   const [filings, setFilings] = useState([])

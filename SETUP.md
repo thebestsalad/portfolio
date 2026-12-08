@@ -11,8 +11,8 @@ npm install
 npm run dev
 ```
 
-- Site: `http://localhost:5173/#/`
-- The Desk (admin): `http://localhost:5173/#/admin`. Not linked anywhere; the path is not the
+- Site: `http://localhost:5173/`
+- The Desk (admin): `http://localhost:5173/admin`. Not linked anywhere; the path is not the
   security. Supabase Auth, 2FA and Row Level Security are.
 
 Without a `.env`, the site runs on the snapshot and the Desk shows a setup notice.
@@ -49,6 +49,10 @@ Pushing to `main` deploys through `.github/workflows/deploy.yml`. It also redepl
 
 Repository → Settings → Secrets and variables → Actions → **Variables** (not secrets):
 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
+
+`npm run build` also runs `scripts/prerender.mjs`: one HTML file per page and per published case
+file or dispatch (so `/about` loads with "200 OK" and its own title), `404.html` for anything else,
+plus `sitemap.xml` and `robots.txt`. Old `/#/about`-style links redirect to `/about`.
 
 `.github/workflows/keepalive.yml` pings Supabase every 3 days so the free tier never pauses.
 GitHub disables scheduled workflows after 60 days without a commit; if that happens, re-enable it
