@@ -11,6 +11,10 @@
     "snapshot": "node --env-file-if-exists=.env scripts/snapshot.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/inter-tight": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
     "@supabase/supabase-js": "^2.49.4",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",

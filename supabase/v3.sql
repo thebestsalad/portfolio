@@ -65,7 +65,7 @@ insert into site_settings (key, value) values
     {"value": "3.97", "label": "GPA · B.S. Computer Science, UTSA"},
     {"value": "2027", "label": "Graduating May · Cyber + Forensics"},
     {"value": "EN · AR", "label": "Native · plus working French"},
-    {"value": "GIA", "label": "President of UTSA’s intelligence association"}
+    {"value": "GIA", "label": "President of the Global Intelligence Association at UTSA"}
   ]
 }$j$::jsonb),
 ('briefings', $j${
@@ -177,7 +177,7 @@ insert into labs (case_no, slug, type, title, tools, opened, status, summary, pu
 ('CF-07', 'war-game-simulator', 'BUILD', 'War Game Simulator', '[stack]', '[YEAR]', 'CLOSED',
  'The simulator behind GIA’s war games: scenarios, teams and turns run in the browser.', false, false, '', '', '[]', '[]'),
 ('CF-08', 'gia-web-portal', 'BUILD', 'GIA Web Portal', 'Next.js · Supabase', '[YEAR]', 'CLOSED',
- 'UTSA’s intelligence association site, with its own security monitoring, audit log and admin tooling.', false, false, '', '', '[]', '[]'),
+ 'The Global Intelligence Association at UTSA’s site, with its own security monitoring, audit log and admin tooling.', false, false, '', '', '[]', '[]'),
 ('CF-09', 'gia-newsroom', 'BUILD', 'GIA Newsroom', '[stack]', '[YEAR]', 'IN PROGRESS',
  'An editorial newsroom for GIA, with breaking news as the lead story. In progress.', false, false, '', '', '[]', '[]')
 on conflict (slug) do nothing;

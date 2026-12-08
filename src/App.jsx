@@ -8,6 +8,7 @@ import CaseFiles from './pages/CaseFiles'
 import CaseFile from './pages/CaseFile'
 import Docket from './pages/Docket'
 import About from './pages/About'
+import Privacy from './pages/Privacy'
 import { DispatchList, Dispatch } from './pages/Dispatches'
 
 // Admin bundle is lazy-loaded: it never ships to normal visitors.
@@ -51,8 +52,19 @@ export default function App() {
   return (
     <SettingsContext.Provider value={settings}>
       <ScrollManager />
+      {/* Not href="#main": with HashRouter that would be a route change. */}
+      <a
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault()
+          document.getElementById('main')?.focus()
+        }}
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-3 focus:bg-white focus:text-black font-bold"
+      >
+        Skip to content
+      </a>
       {!isAdmin && <Header />}
-      <main>
+      <main id="main" tabIndex={-1} className="outline-none">
         <Suspense fallback={<Loading />}>
           <Routes>
             <Route path="/" element={<Home />} />
@@ -62,6 +74,7 @@ export default function App() {
             <Route path="/dispatches/:slug" element={<Dispatch />} />
             <Route path="/docket" element={<Docket />} />
             <Route path="/about" element={<About />} />
+            <Route path="/privacy" element={<Privacy />} />
             <Route path={ADMIN_PATH} element={<Admin />} />
             {/* Old v2 links */}
             <Route path="/labs/*" element={<Navigate to="/cases" replace />} />

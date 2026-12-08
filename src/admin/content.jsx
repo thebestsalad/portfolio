@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { TAG_COLORS } from '../lib/data'
-import { SettingsEditor, SubTabs, TableEditor, UploadButton, BTN_GHOST, LABEL } from './kit'
+import { SettingsEditor, SubTabs, TableEditor, UploadButton, BTN_GHOST, IMAGE_TYPES, LABEL } from './kit'
 
 const slugify = (s = '') =>
   s.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-').slice(0, 80)
@@ -372,7 +372,7 @@ export function MediaView() {
       <SubTabs tabs={FOLDERS.map((f) => [f, f.toUpperCase()])} value={folder} onChange={setFolder} />
       <div className="px-8 py-6 flex flex-col gap-6">
         <div className="flex flex-wrap items-center gap-4">
-          <UploadButton folder={folder} label={`Upload to ${folder}`} onUploaded={(_, name) => { setMsg(`Uploaded ${name}`); load() }} />
+          <UploadButton folder={folder} accept={`${IMAGE_TYPES},application/pdf`} label={`Upload to ${folder}`} onUploaded={(_, name) => { setMsg(`Uploaded ${name}`); load() }} />
           {msg && <span className="font-mono text-xs text-fg-4">{msg}</span>}
         </div>
         {!files ? (

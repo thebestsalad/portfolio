@@ -104,6 +104,7 @@ function FooterRow({ className = '', note, withLocation }) {
         {s.github && <a href={s.github} className="text-fg-4 hover:text-white">GitHub</a>}
         {s.linkedin && <a href={s.linkedin} className="text-fg-4 hover:text-white">LinkedIn</a>}
         <a href={`mailto:${profile.email}`} className="text-fg-4 hover:text-white">{profile.email}</a>
+        <Link to="/privacy" className="text-fg-4 hover:text-white">Privacy &amp; terms</Link>
       </div>
     </div>
   )

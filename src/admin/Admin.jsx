@@ -26,6 +26,7 @@ const NAV = [
   ['media', 'Media'],
   ['h', 'SYSTEM'],
   ['security', 'Security'],
+  ['log', 'Security log'],
   ['settings', 'Settings']
 ]
 
@@ -149,10 +150,15 @@ function Challenge({ onDone }) {
     setBusy(true)
     setErr('')
     const { data } = await supabase.auth.mfa.listFactors()
-    const factor = data?.totp?.[0]
-    const { error } = factor ? await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code }) : { error: true }
+    let ok = false
+    for (const f of data?.totp || []) {
+      if (!(await supabase.auth.mfa.challengeAndVerify({ factorId: f.id, code })).error) {
+        ok = true
+        break
+      }
+    }
     setBusy(false)
-    if (error) {
+    if (!ok) {
       setCode('')
       return setErr('That code didn’t work. Codes change every 30 seconds.')
     }
@@ -202,6 +208,7 @@ function Desk({ session, aal, refreshAal }) {
     about: <AboutView />,
     media: <MediaView />,
     security: <Security session={session} aal={aal} refreshAal={refreshAal} />,
+    log: <AuditLog />,
     settings: <SettingsView />
   }
 
@@ -238,7 +245,7 @@ function Desk({ session, aal, refreshAal }) {
           </div>
         </aside>
 
-        <main className="flex-[999_1_720px] min-w-0">
+        <div className="flex-[999_1_720px] min-w-0">
           <div className="flex flex-wrap gap-3 justify-between items-center px-8 py-3.5 border-b border-line">
             <div className="font-mono text-xs text-fg-4 tracking-[0.08em]">
               DESK / <span className="text-white">{label.toUpperCase()}</span>
@@ -252,7 +259,7 @@ function Desk({ session, aal, refreshAal }) {
             </div>
           )}
           {views[route.view]}
-        </main>
+        </div>
       </div>
     </Shell>
   )
@@ -373,7 +380,7 @@ function Security({ session, aal, refreshAal }) {
     setMsg('')
     const { data: all } = await supabase.auth.mfa.listFactors()
     for (const f of all?.all || []) if (f.status === 'unverified') await supabase.auth.mfa.unenroll({ factorId: f.id }) // abandoned attempts
-    const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: `CKD Desk ${new Date().toISOString().slice(0, 10)}` })
+    const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: `CKD Desk ${new Date().toISOString().slice(0, 16).replace('T', ' ')}` })
     if (error) return setMsg(error.message)
     setEnroll({ id: data.id, qr: data.totp.qr_code, secret: data.totp.secret })
   }
@@ -384,7 +391,7 @@ function Security({ session, aal, refreshAal }) {
     setCode('')
     if (error) return setMsg('That code didn’t work. Scan again or wait for the next code.')
     setEnroll(null)
-    setMsg('2FA is on.')
+    setMsg(factors.length ? 'Authenticator added.' : '2FA is on.')
     await load()
     refreshAal()
   }
@@ -422,25 +429,6 @@ function Security({ session, aal, refreshAal }) {
         <h2 className="m-0 mb-4 display text-[32px] tracking-[-0.03em]">Two-factor sign-in</h2>
         {!factors ? (
           <p className="font-mono text-xs text-fg-5">Loading…</p>
-        ) : factors.length > 0 ? (
-          <>
-            {factors.map((f) => (
-              <div key={f.id} className="flex flex-wrap justify-between items-center gap-3 py-3 border-b border-line-soft">
-                <span>
-                  <span className="block font-semibold">{f.friendly_name || 'Authenticator app'}</span>
-                  <span className="font-mono text-[11px] text-fg-4">Added {new Date(f.created_at).toLocaleDateString()}</span>
-                </span>
-                <button type="button" onClick={() => remove(f)} className={`${BTN_GHOST} hover:border-red hover:text-red`}>Remove</button>
-              </div>
-            ))}
-            <div className="mt-6 border border-line p-5 flex flex-col gap-2">
-              <span className={LABEL}>Last step: lock writes behind 2FA</span>
-              <p className="m-0 text-fg-3 leading-relaxed">
-                Run <code className="font-mono text-white">supabase/v3-mfa.sql</code> in the Supabase SQL Editor once. After that, a
-                password alone can’t change anything: every save and upload needs a session verified with your code.
-              </p>
-            </div>
-          </>
         ) : enroll ? (
           <form onSubmit={verify} className="flex flex-wrap gap-8 items-start">
             <div className="bg-white p-3">
@@ -453,11 +441,32 @@ function Security({ session, aal, refreshAal }) {
               <p className="m-0 font-mono text-[11px] text-fg-4 break-all">Can’t scan? Key: {enroll.secret}</p>
               <CodeInput value={code} onChange={setCode} />
               <div className="flex gap-2">
-                <button className={BTN_RED} disabled={code.length !== 6}>Turn on 2FA</button>
+                <button className={BTN_RED} disabled={code.length !== 6}>{factors.length ? 'Add authenticator' : 'Turn on 2FA'}</button>
                 <button type="button" onClick={() => setEnroll(null)} className={BTN_GHOST}>Cancel</button>
               </div>
             </div>
           </form>
+        ) : factors.length > 0 ? (
+          <>
+            {factors.map((f) => (
+              <div key={f.id} className="flex flex-wrap justify-between items-center gap-3 py-3 border-b border-line-soft">
+                <span>
+                  <span className="block font-semibold">{f.friendly_name || 'Authenticator app'}</span>
+                  <span className="font-mono text-[11px] text-fg-4">Added {new Date(f.created_at).toLocaleDateString()}</span>
+                </span>
+                <button type="button" onClick={() => remove(f)} className={`${BTN_GHOST} hover:border-red hover:text-red`}>Remove</button>
+              </div>
+            ))}
+            <button type="button" onClick={start} className={`${BTN_GHOST} mt-4`}>+ Add backup authenticator</button>
+            <p className="mt-2 mb-0 font-mono text-[11px] text-fg-5">Supabase has no backup codes. A second authenticator on another device is your way back in if you lose your phone.</p>
+            <div className="mt-6 border border-line p-5 flex flex-col gap-2">
+              <span className={LABEL}>Last step: lock writes behind 2FA</span>
+              <p className="m-0 text-fg-3 leading-relaxed">
+                Run <code className="font-mono text-white">supabase/v3-mfa.sql</code> in the Supabase SQL Editor once. After that, a
+                password alone can’t change anything: every save and upload needs a session verified with your code.
+              </p>
+            </div>
+          </>
         ) : (
           <div className="flex flex-col gap-4 items-start">
             <p className="m-0 text-fg-3 leading-relaxed">
@@ -468,6 +477,86 @@ function Security({ session, aal, refreshAal }) {
         )}
         {msg && <p role="status" className="mt-4 mb-0 font-mono text-xs text-fg-3">{msg}</p>}
       </section>
+    </div>
+  )
+}
+
+// ---------------- SECURITY LOG ----------------
+// Read-only view of public.audit_log, which a database trigger fills (supabase/v3-security.sql).
+const TABLES = { site_settings: 'Settings', labs: 'Case file', dispatches: 'Dispatch', docket_matters: 'Docket matter', experience: 'Path', certifications: 'Certification', lab_categories: 'Category', recommendations: 'Recommendation' }
+const show = (v) => {
+  const t = v === undefined || v === null ? '—' : typeof v === 'string' ? v : JSON.stringify(v)
+  return t.length > 280 ? `${t.slice(0, 280)}…` : t
+}
+
+function AuditLog() {
+  const [rows, setRows] = useState(null)
+  const [err, setErr] = useState('')
+
+  useEffect(() => {
+    supabase
+      .from('audit_log')
+      .select('*')
+      .order('at', { ascending: false })
+      .limit(200)
+      .then(({ data, error }) =>
+        error ? setErr(/audit_log/.test(error.message) ? 'The log isn’t on yet. Run supabase/v3-security.sql in the Supabase SQL Editor.' : error.message) : setRows(data)
+      )
+  }, [])
+
+  return (
+    <div className="px-8 py-9 flex flex-col gap-6">
+      <div>
+        <h2 className="m-0 display text-[32px] tracking-[-0.03em]">Security log</h2>
+        <p className="mt-2 mb-0 text-fg-4">
+          Every create, edit and delete, recorded by the database itself, including changes made outside the Desk. Entries can’t be edited or deleted
+          from here. Latest 200. Sign-in history is in Supabase → Authentication → Logs.
+        </p>
+      </div>
+      {err && <p role="alert" className="m-0 font-mono text-xs text-red">{err}</p>}
+      {!rows && !err && <p className="m-0 font-mono text-xs text-fg-5">Loading…</p>}
+      {rows && !rows.length && <p className="m-0 text-fg-4">No changes recorded yet.</p>}
+      {rows?.length > 0 && (
+        <ol className="m-0 p-0 list-none border-t border-line">
+          {rows.map((r) => (
+            <li key={r.id} className="border-b border-line-soft">
+              <details>
+                <summary className="flex flex-wrap items-center gap-x-5 gap-y-1 py-3 cursor-pointer list-none hover:bg-[#0F0F0F]">
+                  <span className="flex-[0_0_170px] font-mono text-xs text-fg-4">{new Date(r.at).toLocaleString()}</span>
+                  <span className={`flex-[0_0_64px] font-mono text-[11px] tracking-[0.1em] ${r.action === 'delete' ? 'text-red' : 'text-white'}`}>{r.action.toUpperCase()}</span>
+                  <span className="flex-[1_1_260px] min-w-0 truncate">
+                    <span className="text-fg-4">{TABLES[r.table_name] || r.table_name} · </span>
+                    <span className="font-semibold">{r.label || r.row_id}</span>
+                    {r.changed && <span className="font-mono text-[11px] text-fg-4"> · {r.changed.join(', ')}</span>}
+                  </span>
+                  <span className="font-mono text-[11px] text-fg-4">
+                    {r.actor_email || 'SQL Editor / system'}
+                    {r.actor_email && (r.aal === 'aal2' ? ' · 2FA' : <span className="text-red"> · password only</span>)}
+                  </span>
+                </summary>
+                <dl className="m-0 mb-3 p-4 bg-well border border-line font-mono text-xs grid gap-3">
+                  {(r.changed || Object.keys(r.new || r.old || {})).map((k) => (
+                    <div key={k}>
+                      <dt className="text-fg-4">{k}</dt>
+                      <dd className="m-0 mt-1 break-words">
+                        {r.action === 'update' ? (
+                          <>
+                            <span className="text-red line-through">{show(r.old?.[k])}</span>
+                            <br />
+                            <span>{show(r.new?.[k])}</span>
+                          </>
+                        ) : (
+                          show((r.new || r.old)?.[k])
+                        )}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
+            </li>
+          ))}
+        </ol>
+      )}
     </div>
   )
 }

@@ -16,6 +16,9 @@ export const BTN_GHOST = `${BTN} bg-transparent text-white border-line-input hov
 export const BTN_RED = `${BTN} bg-red text-black border-red hover:opacity-85`
 export const LABEL = 'font-mono text-[11px] tracking-[0.12em] text-fg-4 uppercase'
 
+// Matches the bucket's allow-list (v3-security.sql). No SVG: it can carry script.
+export const IMAGE_TYPES = 'image/jpeg,image/png,image/webp,image/gif,image/avif'
+
 export const PROMPT = /\[[^\]]+\]/ // a writing prompt left in seeded copy
 
 // ---------------- UPLOAD ----------------
@@ -134,7 +137,7 @@ function Field({ f, v, set }) {
         <div className="flex flex-wrap items-center gap-3">
           {f.type === 'image' && v && <img src={v} alt="" className="w-20 h-14 object-cover border border-line" />}
           <input id={id} type="url" value={v ?? ''} onChange={(e) => set(e.target.value)} placeholder="https://… or upload" className={`${INPUT} flex-1 min-w-[200px] font-mono text-xs`} />
-          <UploadButton folder={f.folder || 'site'} accept={f.accept || (f.type === 'image' ? 'image/*' : undefined)} onUploaded={(url) => set(url)} />
+          <UploadButton folder={f.folder || 'site'} accept={f.accept || (f.type === 'image' ? IMAGE_TYPES : undefined)} onUploaded={(url) => set(url)} />
           {v && <button type="button" onClick={() => set('')} className={BTN_GHOST}>Clear</button>}
         </div>
       )

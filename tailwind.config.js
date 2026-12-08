@@ -23,9 +23,9 @@ export default {
         sheet: '#E8E8E8', // paper peeking out of a folder
       },
       fontFamily: {
-        sans: ['"Inter Tight"', 'system-ui', 'sans-serif'],
-        serif: ['Newsreader', 'Georgia', 'serif'],
-        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+        sans: ['"Inter Tight Variable"', 'system-ui', 'sans-serif'],
+        serif: ['"Newsreader Variable"', 'Georgia', 'serif'],
+        mono: ['"JetBrains Mono Variable"', 'ui-monospace', 'monospace'],
         arabic: ['"IBM Plex Sans Arabic"', 'sans-serif']
       },
       fontSize: {
