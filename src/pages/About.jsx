@@ -12,11 +12,16 @@ const SMALL_HEAD = 'text-[44px] leading-[0.9] tracking-[-0.045em]'
 
 export default function About() {
   const { profile, about = {} } = useSettings()
-  const [path, setPath] = useState([])
+  const [exp, setExp] = useState([])
+  const [certs, setCerts] = useState([])
 
   useEffect(() => {
-    Promise.all([getExperience(), getCertifications()]).then(([exp, certs]) => setPath(toPath(exp, certs, about.education)))
-  }, [about.education])
+    getExperience().then(setExp)
+    getCertifications().then(setCerts)
+  }, [])
+
+  const of = (kind) => exp.filter((e) => (e.kind || 'work') === kind)
+  const credentials = toCredentials(certs, of('award'), about.education)
 
   const story = (about.story || []).map(clean).filter(Boolean)
   const offClock = (about.off_clock || []).filter((o) => clean(o.label))
@@ -44,27 +49,44 @@ export default function About() {
         </section>
       )}
 
-      {path.length > 0 && (
-        <section id="path" className="px-8 pb-[104px]">
-          <SectionHead
-            title="Path"
-            size={SMALL_HEAD}
-            className="mb-8"
-            action={
-              profile.resume_url && (
-                <a href={profile.resume_url} target="_blank" rel="noreferrer" className="font-mono text-xs text-fg-3 hover:text-white">
-                  Download résumé (PDF) →
-                </a>
-              )
-            }
-          />
+      <Timeline
+        rows={of('work')}
+        action={
+          profile.resume_url && (
+            <a href={profile.resume_url} target="_blank" rel="noreferrer" className="font-mono text-xs text-fg-3 hover:text-white">
+              Download résumé (PDF) →
+            </a>
+          )
+        }
+      />
+
+      {credentials.length > 0 && (
+        <section id="credentials" className="px-8 pb-[104px]">
+          <SectionHead title="Certifications & awards" size={SMALL_HEAD} className="mb-8" />
+          <ul className="m-0 p-0 list-none grid grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))] border-t border-l border-line">
+            {credentials.map((c, n) => (
+              <li key={n} className="p-6 flex flex-col gap-2 border-r border-b border-line">
+                <span className={`font-mono text-xs tracking-[0.08em] ${tone(c.when)}`}>{c.when}</span>
+                <span className="text-xl font-extrabold tracking-[-0.01em] leading-tight">{c.title}</span>
+                {c.issuer && <span className="text-fg-4">{c.issuer}</span>}
+                {c.detail && <span className="mt-1 font-serif text-[17px] leading-[1.5] text-fg-3">{c.detail}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {of('org').length > 0 && (
+        <section id="organizations" className="px-8 pb-[104px]">
+          <SectionHead title="Organizations & volunteering" size={SMALL_HEAD} className="mb-8" />
           <ol className="m-0 p-0 list-none border-t border-line">
-            {path.map((r, n) => (
-              <li key={n} className="flex flex-wrap gap-x-8 gap-y-2 py-[26px] border-b border-line">
-                <span className={`flex-[0_0_160px] font-mono text-xs ${r.tone}`}>{r.when}</span>
+            {of('org').map((r) => (
+              <li key={r.id} className="flex flex-wrap gap-x-8 gap-y-2 py-[26px] border-b border-line">
+                <span className={`flex-[0_0_160px] font-mono text-xs ${tone(r.dates)}`}>{clean(r.dates)}</span>
                 <span className="flex-[1_1_420px]">
-                  <span className="block text-[26px] font-extrabold tracking-[-0.02em]">{r.title}</span>
-                  {r.detail && <span className="block mt-1.5 font-serif text-lg text-fg-3">{r.detail}</span>}
+                  <span className="block text-[26px] font-extrabold tracking-[-0.02em]">{r.role}</span>
+                  <span className="block mt-1 text-fg-4">{r.org}</span>
+                  {detail(r) && <span className="block mt-2 font-serif text-lg text-fg-3">{detail(r)}</span>}
                 </span>
               </li>
             ))}
@@ -141,28 +163,60 @@ function Greeting({ profile, about }) {
   )
 }
 
-// Experience, then certifications, then education, as one timeline.
-function toPath(exp = [], certs = [], edu) {
-  const tone = (when) =>
-    /in progress/i.test(when) ? 'text-[#3DDC84]' : /now|present/i.test(when) ? 'text-red' : 'text-fg-4'
-  const rows = exp.map((e) => ({
-    when: clean(e.dates) || '—',
-    title: e.role && e.org && !e.role.includes(e.org) ? `${e.role}, ${e.org}` : e.role || e.org,
-    detail: clean(e.description) || (e.bullets || []).join(' · ')
-  }))
-  for (const c of certs) {
-    rows.push({
-      when: c.status === 'In progress' ? 'IN PROGRESS' : c.issued || 'CERTIFIED',
-      title: c.title,
-      detail: [c.issuer, clean(c.description)].filter(Boolean).join(' · ')
-    })
-  }
+const tone = (when = '') => (/in progress/i.test(when) ? 'text-[#3DDC84]' : /now|present/i.test(when) ? 'text-red' : 'text-fg-4')
+const detail = (e) => clean(e.description) || (e.bullets || []).join(' · ')
+
+// Work history, newest first, on a vertical rail. A current role gets a red node.
+function Timeline({ rows, action }) {
+  if (!rows.length) return null
+  return (
+    <section id="path" className="px-8 pb-[104px]">
+      <SectionHead title="Experience" size={SMALL_HEAD} className="mb-10" action={action} />
+      <ol className="m-0 p-0 list-none">
+        {rows.map((r, n) => {
+          const now = /now|present/i.test(r.dates || '')
+          const first = n === 0
+          const last = n === rows.length - 1
+          return (
+            <li key={r.id} className="grid grid-cols-[28px_1fr] sm:grid-cols-[150px_28px_1fr] gap-x-5 sm:gap-x-7">
+              <span className={`hidden sm:block pt-[5px] text-right font-mono text-xs ${tone(r.dates)}`}>{clean(r.dates)}</span>
+              <span className="relative" aria-hidden="true">
+                <span className={`absolute left-1/2 -translate-x-1/2 w-px bg-line-strong ${first ? 'top-[11px]' : 'top-0'} ${last ? 'h-[11px]' : 'bottom-0'}`} />
+                <span className={`absolute left-1/2 -translate-x-1/2 top-[4px] w-[15px] h-[15px] rounded-full border-2 ${now ? 'bg-red border-red' : 'bg-black border-white'}`} />
+              </span>
+              <div className={last ? '' : 'pb-14'}>
+                <span className={`sm:hidden block mb-1.5 font-mono text-xs ${tone(r.dates)}`}>{clean(r.dates)}</span>
+                <h3 className="m-0 text-[26px] leading-[1.1] font-extrabold tracking-[-0.02em]">{r.role}</h3>
+                <div className="mt-1.5 text-fg-4">{r.org}</div>
+                {detail(r) && <p className="mt-3 mb-0 max-w-[760px] font-serif text-lg leading-[1.55] text-fg-3">{detail(r)}</p>}
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+    </section>
+  )
+}
+
+// Degree first, then certifications and awards.
+function toCredentials(certs = [], awards = [], edu) {
+  const out = []
   if (edu?.degree) {
-    rows.push({
-      when: edu.grad ? `→ ${edu.grad.toUpperCase()}` : '',
-      title: [edu.degree, edu.school].filter(Boolean).join(', '),
+    out.push({
+      when: edu.grad ? `EDUCATION · → ${edu.grad.toUpperCase()}` : 'EDUCATION',
+      title: edu.degree,
+      issuer: edu.school,
       detail: edu.gpa ? `GPA ${edu.gpa}` : ''
     })
   }
-  return rows.map((r) => ({ ...r, tone: tone(r.when) }))
+  for (const c of certs) {
+    out.push({
+      when: c.status === 'In progress' ? 'IN PROGRESS' : c.issued || 'CERTIFIED',
+      title: c.title,
+      issuer: c.issuer,
+      detail: clean(c.description)
+    })
+  }
+  for (const a of awards) out.push({ when: clean(a.dates), title: a.role, issuer: a.org, detail: detail(a) })
+  return out
 }

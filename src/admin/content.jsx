@@ -248,7 +248,7 @@ export function AboutView() {
   const [tab, setTab] = useState('about')
   return (
     <>
-      <SubTabs tabs={[['about', 'Page'], ['path', 'Path · experience'], ['certs', 'Path · certifications']]} value={tab} onChange={setTab} />
+      <SubTabs tabs={[['about', 'Page'], ['path', 'Experience, orgs & awards'], ['certs', 'Certifications']]} value={tab} onChange={setTab} />
       {tab === 'about' && <SettingsEditor settingKey="about" title="About" schema={ABOUT_SCHEMA} />}
       {tab === 'path' && (
         <TableEditor
@@ -258,9 +258,10 @@ export function AboutView() {
           order="sort"
           ascending
           rowTitle={(r) => r.role}
-          rowMeta={(r) => [r.org, r.dates].filter(Boolean).join(' · ')}
-          blank={(rows) => ({ role: '', org: '', dates: '', description: '', bullets: [], sort: rows.length + 1 })}
+          rowMeta={(r) => [KINDS[r.kind || 'work'], r.dates].filter(Boolean).join(' · ')}
+          blank={(rows) => ({ kind: 'work', role: '', org: '', dates: '', description: '', bullets: [], sort: rows.length + 1 })}
           schema={[
+            { key: 'kind', label: 'Section on the About page', type: 'select', options: Object.entries(KINDS), wide: true },
             { key: 'role', label: 'Role / title', type: 'text', hint: 'Shown as “Role, Org” unless the role already names it.' },
             { key: 'org', label: 'Organization', type: 'text' },
             { key: 'dates', label: 'Dates', type: 'text', mono: true, hint: '2024 — NOW (red) · IN PROGRESS (green)' },
@@ -294,6 +295,8 @@ export function AboutView() {
     </>
   )
 }
+
+const KINDS = { work: 'Experience timeline', org: 'Organizations & volunteering', award: 'Certifications & awards' }
 
 // ---------------- SITE SETTINGS ----------------
 export function SettingsView() {
