@@ -1,5 +1,5 @@
 # Found a vulnerability on this site? Please email me before disclosing it.
-# Renew "Expires" before it passes (RFC 9116 allows at most a year).
+# "Expires" is restamped on every deploy (.github/workflows/deploy.yml).
 Contact: mailto:cesarkdiab@gmail.com
 Expires: 2027-12-01T00:00:00.000Z
 Preferred-Languages: en, ar, fr

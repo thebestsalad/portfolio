@@ -1,7 +1,8 @@
-# Portfolio v2 — Setup
+# cesarkdiab.com — Setup
 
-Vite + React + Tailwind on GitHub Pages, with Supabase for auth, content, and file storage.
-The site runs on built-in seed data until Supabase is configured, so you can preview immediately.
+Vite + React + Tailwind, served by GitHub Pages. Content, sign-in and uploads live in Supabase.
+Visitors never need Supabase to be up: every deploy saves a snapshot of the live content
+(`src/lib/snapshot.json`) that the site falls back to.
 
 ## 1. Run locally
 
@@ -10,70 +11,66 @@ npm install
 npm run dev
 ```
 
-Public site: `http://localhost:5173/#/`
-Admin console: `http://localhost:5173/#/admin` (shows a setup notice until step 2 is done)
+- Site: `http://localhost:5173/#/`
+- The Desk (admin): `http://localhost:5173/#/admin`. Not linked anywhere; the path is not the
+  security. Supabase Auth, 2FA and Row Level Security are.
 
-## 2. Supabase (one-time, ~10 minutes)
+Without a `.env`, the site runs on the snapshot and the Desk shows a setup notice.
 
-1. Create a new Supabase project (separate from the GIA project).
-2. SQL Editor → paste and run `supabase/schema.sql`.
-3. Authentication → Sign In / Up → **disable "Allow new users to sign up"**.
-4. Authentication → Users → **Add user** → your email + a strong unique password.
-   This is the only account that can ever write. Also enable leaked password
-   protection under Auth settings, same as you did for GIA.
-5. Settings → API → copy the Project URL and anon public key into `.env`:
+## 2. Supabase (one-time)
 
-```
-VITE_SUPABASE_URL=https://xxxx.supabase.co
-VITE_SUPABASE_ANON_KEY=eyJ...
-```
+1. Create a Supabase project.
+2. Authentication → Sign In / Providers → **turn off "Allow new users to sign up"**, and turn on
+   **"Prevent use of leaked passwords"** (may need a paid plan).
+3. Authentication → Users → **Add user**: your email and a strong, unique password.
+4. SQL Editor → run these files in order:
+   1. `supabase/schema.sql`: tables, storage bucket.
+   2. `supabase/v3.sql`: case-file fields, dispatches, page settings, draft content.
+   3. `supabase/v3-docket.sql`: Docket matters.
+   4. `supabase/v3-security.sql`: writes for your account only, audit log, upload limits.
+      Its last result must list exactly one email: yours.
+5. Settings → API: put the project URL and anon key in `.env`:
 
-The anon key shipping in the bundle is by design — it can only do what RLS
-allows: read published rows. Every insert/update/delete requires your JWT.
+   ```
+   VITE_SUPABASE_URL=https://xxxx.supabase.co
+   VITE_SUPABASE_ANON_KEY=eyJ...
+   ```
 
-6. Restart `npm run dev`, open the console path, sign in, and populate content.
-   Once any table has rows, the site reads from Supabase instead of seed data.
+   The anon key ships to browsers by design: it can only read what is published.
+6. `npm run dev`, open the Desk, sign in, go to **Security** and add your authenticator app
+   (and a backup on a second device).
+7. Only then run `supabase/v3-mfa.sql`: from now on every save needs your 6-digit code.
+8. Optional: `supabase/v3-cleanup.sql` removes v2 leftovers (keeps anything with data).
 
-## 3. Deploy to GitHub Pages
+## 3. Deploy
 
-The build needs the env vars at build time. Two options:
+Pushing to `main` deploys through `.github/workflows/deploy.yml`. It also redeploys on the
+1st of every month, which refreshes the content snapshot and the `security.txt` expiry date.
 
-**GitHub Actions (recommended):** add `VITE_SUPABASE_URL` and
-`VITE_SUPABASE_ANON_KEY` as repository → Settings → Secrets and variables →
-Actions → **Variables** (they are not secrets), and reference them in your
-Pages workflow build step:
+Repository → Settings → Secrets and variables → Actions → **Variables** (not secrets):
+`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
 
-```yaml
-- run: npm ci && npm run build
-  env:
-    VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-    VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
-```
+`.github/workflows/keepalive.yml` pings Supabase every 3 days so the free tier never pauses.
+GitHub disables scheduled workflows after 60 days without a commit; if that happens, re-enable it
+in the Actions tab.
 
-**Manual:** keep `.env` locally (gitignored), run `npm run build`, push `dist/`.
+## 4. Writing content
 
-## 4. Admin path
+Everything is edited in the Desk. Its **Overview** lists every draft and every `[writing prompt]`
+still left in your copy. Nothing appears on the site until you tick **Published**.
 
-The console lives at `/#/admin` — rename the constant `ADMIN_PATH` in
-`src/App.jsx` to whatever you want. It is not linked anywhere on the site.
-The path is not the security; Supabase Auth, 2FA and RLS are.
+- **Case Files**: dossier fields, reconstruction steps (attacker and defender view), findings,
+  full write-up, Exhibit A image, report PDF.
+- **Dispatches**: Markdown body. Link one to a Docket matter to show it under that matter.
+- **The Docket**: matters (caption, details, proceedings), the ticker and "You be the judge".
+- **Briefings, About, Settings**: the rest of the pages.
 
-## 5. Content notes
+Markdown supports `## headings`, `- lists`, blank-line paragraphs and fenced code blocks.
 
-- **Labs** are the core: title, slug, summary (card, truncated), full
-  description (supports `## headings`, `- bullets`, blank-line paragraphs,
-  triple-backtick code blocks), cover image, tags, repo/writeup/external
-  links, and attached files (uploaded to Supabase Storage → view/download
-  buttons on the lab page).
-- **Settings tab** edits the hero, about, headshot, resume PDF, socials,
-  skills (JSON), and education.
-- Featured labs (checkbox) surface on the homepage; unpublished labs are
-  invisible to visitors but visible to you.
+## 5. Security and privacy
 
-## 6. Hardening checklist (optional but you'll want it)
-
-- [ ] Signups disabled, single admin user, strong unique password
-- [ ] Leaked password protection enabled
-- [ ] MFA on your Supabase dashboard account itself
-- [ ] Rename the admin path
-- [ ] Keep `.env` out of git (add to `.gitignore` if not present)
+- If a feature changes what the site stores, sends or loads from elsewhere, update
+  `src/pages/Privacy.jsx` (and its date) and the CSP in `index.html` in the same change.
+- Every change to content is recorded in the Desk's **Security log**.
+- Turn on MFA for your Supabase dashboard account and your GitHub account too.
+- Never commit `.env`.

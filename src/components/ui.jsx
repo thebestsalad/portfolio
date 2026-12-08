@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useSettings } from '../lib/settings'
 
@@ -165,52 +165,6 @@ export function MarkdownLite({ text }) {
         }
         return <p key={i}>{block}</p>
       })}
-    </div>
-  )
-}
-
-// ---------------- MODAL ----------------
-export function Modal({ open, onClose, children }) {
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e) => e.key === 'Escape' && onClose()
-    document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
-    }
-  }, [open, onClose])
-  if (!open) return null
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80" onClick={onClose} role="dialog" aria-modal="true">
-      <div className="w-full max-w-xl max-h-[85vh] overflow-y-auto bg-panel border border-line-strong p-8 relative" onClick={(e) => e.stopPropagation()}>
-        <button onClick={onClose} aria-label="Close" className="absolute top-4 right-4 min-w-11 min-h-11 border border-line-input font-mono text-sm hover:bg-white hover:text-black">
-          ×
-        </button>
-        {children}
-      </div>
-    </div>
-  )
-}
-
-// ---------------- FILE / LINK LIST ----------------
-export function FileList({ files, title = 'Attached material' }) {
-  if (!files?.length) return null
-  return (
-    <div className="mt-6">
-      <p className="kicker border-b border-line pb-2">{title}</p>
-      <ul className="mt-3">
-        {files.map((f, i) => (
-          <li key={i} className="flex items-center justify-between gap-4 border-b border-line-soft py-3">
-            <span className="font-mono text-sm truncate">{f.label}</span>
-            <span className="flex gap-4 whitespace-nowrap font-mono text-xs">
-              <a href={f.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">View</a>
-              <a href={f.url} download className="text-fg-4 hover:text-white">Download</a>
-            </span>
-          </li>
-        ))}
-      </ul>
     </div>
   )
 }

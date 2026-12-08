@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch: # lets you trigger a rebuild manually from the Actions tab
+  schedule:
+    - cron: '23 8 1 * *' # monthly: refreshes the content snapshot and the security.txt expiry
 
 permissions:
   contents: read
@@ -42,6 +44,11 @@ jobs:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
         run: npm run build
+
+      # RFC 9116: security.txt must expire (so stale contacts aren't trusted forever).
+      # Restamped on every deploy, and the monthly run keeps it well within a year.
+      - name: Stamp security.txt expiry
+        run: sed -i "s/^Expires: .*/Expires: $(date -u -d '+11 months' +%Y-%m-%dT00:00:00.000Z)/" dist/.well-known/security.txt
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
