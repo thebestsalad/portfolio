@@ -10,7 +10,7 @@
 do $$
 declare t text;
 begin
-  foreach t in array array['site_settings','lab_categories','labs','experience','certifications','recommendations','dispatches'] loop
+  foreach t in array array['site_settings','lab_categories','labs','experience','certifications','recommendations','dispatches','docket_matters'] loop
     execute format('drop policy if exists %I on %I', 'admin write 2fa', t);
     execute format(
       'create policy %I on %I for all to authenticated
@@ -27,6 +27,7 @@ drop policy if exists "admin write exp"      on experience;
 drop policy if exists "admin write certs"    on certifications;
 drop policy if exists "admin write recs"     on recommendations;
 drop policy if exists "admin write dispatches" on dispatches;
+drop policy if exists "admin write matters"    on docket_matters;
 
 -- Storage (media bucket)
 drop policy if exists "admin upload media" on storage.objects;

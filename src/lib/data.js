@@ -117,7 +117,7 @@ const mergeSettings = (base, rows = []) => {
   for (const row of rows) out[row.key] = { ...out[row.key], ...row.value }
   return out
 }
-export const FALLBACK = { labs: [], dispatches: [], ...SEED, ...snapshot, settings: mergeSettings(SEED.settings, snapshot.settings) }
+export const FALLBACK = { labs: [], dispatches: [], matters: [], ...SEED, ...snapshot, settings: mergeSettings(SEED.settings, snapshot.settings) }
 
 // Case-file type colours (dots, labels, filters).
 export const TAG_COLORS = { RED: '#FF3B30', BLUE: '#5AB0FF', DFIR: '#F5A524', HW: '#B794F6', BUILD: '#3DDC84' }
@@ -171,6 +171,19 @@ export const getDispatches = () =>
   )
 
 export const getDispatch = async (slug) => (await getDispatches()).find((d) => d.slug === slug) || null
+
+// Docket matters: the lead (featured) first, then by sort.
+export const getMatters = () =>
+  safeQuery(
+    () =>
+      supabase
+        .from('docket_matters')
+        .select('*')
+        .eq('published', true)
+        .order('featured', { ascending: false })
+        .order('sort'),
+    FALLBACK.matters
+  )
 
 export const getExperience = () =>
   safeQuery(() => supabase.from('experience').select('*').order('sort'), FALLBACK.experience, true)

@@ -12,12 +12,13 @@ const key = process.env.VITE_SUPABASE_ANON_KEY
 // snapshot key -> REST query
 const TABLES = {
   settings: 'site_settings?select=key,value',
-  labs: 'labs?select=*&order=lab_date.desc',
+  labs: 'labs?select=*&order=case_no',
   categories: 'lab_categories?select=*&order=sort',
   experience: 'experience?select=*&order=sort',
   certifications: 'certifications?select=*&order=sort',
   recommendations: 'recommendations?select=*&order=sort',
-  dispatches: 'dispatches?select=*&order=published_at.desc.nullslast'
+  dispatches: 'dispatches?select=*&order=published_at.desc.nullslast',
+  matters: 'docket_matters?select=*&order=featured.desc,sort'
 }
 
 async function main() {
