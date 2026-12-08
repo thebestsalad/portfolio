@@ -16,7 +16,8 @@ const TABLES = {
   categories: 'lab_categories?select=*&order=sort',
   experience: 'experience?select=*&order=sort',
   certifications: 'certifications?select=*&order=sort',
-  recommendations: 'recommendations?select=*&order=sort'
+  recommendations: 'recommendations?select=*&order=sort',
+  dispatches: 'dispatches?select=*&order=published_at.desc.nullslast'
 }
 
 async function main() {
@@ -27,6 +28,7 @@ async function main() {
       headers: { apikey: key, Authorization: `Bearer ${key}` },
       signal: AbortSignal.timeout(15000)
     })
+    if (res.status === 404) continue // table not created yet (migration not run)
     if (!res.ok) throw new Error(`${name}: HTTP ${res.status}`)
     const rows = await res.json()
     if (rows.length) out[name] = rows // empty tables keep falling back to the seed
