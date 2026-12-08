@@ -53,7 +53,7 @@ jobs:
           grep '^Expires' dist/.well-known/security.txt
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
           include-hidden-files: true # v5+ skips dot-folders otherwise, dropping /.well-known/security.txt
