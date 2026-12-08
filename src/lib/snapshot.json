@@ -1,47 +1,47 @@
 {
   "settings": [
     {
+      "key": "docket",
+      "value": {
+        "ticker": [
+          "RULE 707 — Committee declines to advance (May 2026)",
+          "DEEPFAKES — Authentication stays on the committee’s agenda"
+        ],
+        "show_ticker": true,
+        "hypotheticals": [
+          {
+            "key": "MORE",
+            "why": "This is an expert-style opinion produced by a machine. Courts will want to know the data it used, whether its method is reliable and whether it was applied properly — the questions Rule 702 asks of human experts and that proposed Rule 707 would have asked of machines. Without that showing, exclusion is the likely result.",
+            "facts": "The prosecution offers an AI tool’s report naming the defendant’s laptop as the source of an intrusion. No expert will explain how the tool reached that conclusion.",
+            "short": "AI report naming a device, no expert",
+            "answer": "needs foundation",
+            "caption": "EXHIBIT 1 · STATE v. DOE (HYPOTHETICAL)"
+          },
+          {
+            "key": "MORE",
+            "why": "The fight is over authenticity under Rule 901: is the video what it claims to be? A credible deepfake challenge usually means metadata, device extraction and forensic examination before a court lets a jury see it.",
+            "facts": "A plaintiff offers phone video of the defendant at the scene. The defense says it is a deepfake and points to frame artifacts around the face.",
+            "short": "Video challenged as a deepfake",
+            "answer": "needs foundation",
+            "caption": "EXHIBIT 2 · DOE v. ROE (HYPOTHETICAL)"
+          },
+          {
+            "key": "ADMIT",
+            "why": "A qualified human expert is on the stand, so Rule 702 applies directly, and matching hashes plus a clean chain of custody support authenticity. Weight is for the jury; admissibility is strong.",
+            "facts": "A certified examiner testifies about a disk image of the defendant’s drive. Acquisition and verification hashes match, and the chain of custody is documented.",
+            "short": "Hash-verified disk image with examiner",
+            "answer": "admit",
+            "caption": "EXHIBIT 3 · UNITED STATES v. ROE (HYPOTHETICAL)"
+          }
+        ]
+      }
+    },
+    {
       "key": "profile",
       "value": {
         "name": "Cesar Diab",
         "tagline": "Bachelor of Science, Computer Science - Cybersecurity, Minor in Digital Forensics ",
         "headline": "Senior at University of Texas at San Antonio"
-      }
-    },
-    {
-      "key": "home",
-      "value": {
-        "intro": "I take systems apart to learn how they fail, then report what happened when they do.",
-        "stats": [
-          {
-            "label": "GPA · B.S. Computer Science, UTSA",
-            "value": "3.97"
-          },
-          {
-            "label": "Graduating May · Cyber + Forensics",
-            "value": "2027"
-          },
-          {
-            "label": "Native · plus working French",
-            "value": "EN · AR"
-          },
-          {
-            "label": "President of UTSA’s intelligence association",
-            "value": "GIA"
-          }
-        ],
-        "ticker": [
-          "IoT — Command injection on an ESP32 setup page",
-          "BUILD — GIA newsroom in progress",
-          "MALWARE — ConfuserEx2, layer by layer"
-        ],
-        "hero_words": [
-          "Forensics.",
-          "Offense.",
-          "Proof."
-        ],
-        "intro_muted": "Digital forensics, offensive security, and the law that decides whether any of it counts.",
-        "hero_media_url": ""
       }
     },
     {
@@ -109,75 +109,39 @@
       }
     },
     {
-      "key": "docket",
+      "key": "home",
       "value": {
-        "lead": {
-          "status": "Not advanced (May 2026)",
-          "caption": "IN RE: PROPOSED FEDERAL RULE OF EVIDENCE 707,",
-          "body_label": "Advisory Comm. on Evidence Rules",
-          "subcaption": "Machine-Generated Evidence",
-          "status_as_of": "[DATE]",
-          "dispatch_slug": "when-the-witness-is-a-machine",
-          "comments_closed": "Feb 16, 2026"
-        },
+        "intro": "I take systems apart to learn how they fail, then report what happened when they do.",
+        "stats": [
+          {
+            "label": "GPA · B.S. Computer Science, UTSA",
+            "value": "3.97"
+          },
+          {
+            "label": "Graduating May · Cyber + Forensics",
+            "value": "2027"
+          },
+          {
+            "label": "Native · plus working French",
+            "value": "EN · AR"
+          },
+          {
+            "label": "President of UTSA’s intelligence association",
+            "value": "GIA"
+          }
+        ],
         "ticker": [
-          "RULE 707 — Committee declines to advance (May 2026)",
-          "DEEPFAKES — Authentication stays on the committee’s agenda"
+          "IoT — Command injection on an ESP32 setup page",
+          "BUILD — GIA newsroom in progress",
+          "MALWARE — ConfuserEx2, layer by layer"
         ],
-        "timeline": [
-          {
-            "date": "MAY 2025",
-            "text": "Advisory committee votes 8–1 to publish Rule 707; DOJ dissents.",
-            "highlight": false
-          },
-          {
-            "date": "AUG 2025",
-            "text": "Proposed rule published for public comment.",
-            "highlight": false
-          },
-          {
-            "date": "JAN 2026",
-            "text": "Public hearings on Rule 707 testimony.",
-            "highlight": false
-          },
-          {
-            "date": "FEB 2026",
-            "text": "Comment period closes Feb 16.",
-            "highlight": false
-          },
-          {
-            "date": "MAY 2026",
-            "text": "Committee declines to advance the rule; sent back for revision.",
-            "highlight": true
-          }
+        "hero_words": [
+          "Forensics.",
+          "Offense.",
+          "Proof."
         ],
-        "show_ticker": true,
-        "hypotheticals": [
-          {
-            "key": "MORE",
-            "why": "This is an expert-style opinion produced by a machine. Courts will want to know the data it used, whether its method is reliable and whether it was applied properly — the questions Rule 702 asks of human experts and that proposed Rule 707 would have asked of machines. Without that showing, exclusion is the likely result.",
-            "facts": "The prosecution offers an AI tool’s report naming the defendant’s laptop as the source of an intrusion. No expert will explain how the tool reached that conclusion.",
-            "short": "AI report naming a device, no expert",
-            "answer": "needs foundation",
-            "caption": "EXHIBIT 1 · STATE v. DOE (HYPOTHETICAL)"
-          },
-          {
-            "key": "MORE",
-            "why": "The fight is over authenticity under Rule 901: is the video what it claims to be? A credible deepfake challenge usually means metadata, device extraction and forensic examination before a court lets a jury see it.",
-            "facts": "A plaintiff offers phone video of the defendant at the scene. The defense says it is a deepfake and points to frame artifacts around the face.",
-            "short": "Video challenged as a deepfake",
-            "answer": "needs foundation",
-            "caption": "EXHIBIT 2 · DOE v. ROE (HYPOTHETICAL)"
-          },
-          {
-            "key": "ADMIT",
-            "why": "A qualified human expert is on the stand, so Rule 702 applies directly, and matching hashes plus a clean chain of custody support authenticity. Weight is for the jury; admissibility is strong.",
-            "facts": "A certified examiner testifies about a disk image of the defendant’s drive. Acquisition and verification hashes match, and the chain of custody is documented.",
-            "short": "Hash-verified disk image with examiner",
-            "answer": "admit",
-            "caption": "EXHIBIT 3 · UNITED STATES v. ROE (HYPOTHETICAL)"
-          }
-        ]
+        "intro_muted": "Digital forensics, offensive security, and the law that decides whether any of it counts.",
+        "hero_media_url": ""
       }
     },
     {
