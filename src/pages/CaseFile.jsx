@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getCases, TAG_COLORS } from '../lib/data'
-import { Footer, Loading, Media, SectionHead, Stamp } from '../components/ui'
+import { Footer, Loading, MarkdownLite, Media, SectionHead } from '../components/ui'
 
 const LENS = {
   red: { label: 'ATTACKER VIEW', color: '#FF3B30' },
@@ -39,6 +39,19 @@ export default function CaseFile() {
     <>
       <Dossier c={c} hasSteps={steps.length > 0} hasFindings={findings.length > 0} />
       {steps.length > 0 && <Reconstruction steps={steps} />}
+      {c.description && (
+        <section id="write-up" className="px-8 pb-[88px] flex flex-wrap gap-12 scroll-mt-4">
+          <div className="flex-[1_1_300px]">
+            <div className="kicker">THE FULL FILE</div>
+            <h2 className="mt-2.5 mb-0 display text-[44px] leading-[0.9] tracking-[-0.045em]">Full write-up</h2>
+          </div>
+          <div className="flex-[999_1_620px] min-w-0 border-t border-line pt-7">
+            <div className="max-w-[784px]">
+              <MarkdownLite text={c.description} />
+            </div>
+          </div>
+        </section>
+      )}
       {(findings.length > 0 || c.report_url || next) && <Findings findings={findings} report={c.report_url} next={next} />}
       <Footer />
     </>
@@ -55,6 +68,7 @@ function Dossier({ c, hasSteps, hasFindings }) {
   ].filter(([, v]) => v)
   const contents = [
     hasSteps && ['Reconstruction', `#reconstruction`],
+    c.description && ['Full write-up', `#write-up`],
     hasFindings && ['Findings', `#findings`],
     c.report_url && ['Full report (PDF)', c.report_url]
   ].filter(Boolean)
