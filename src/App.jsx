@@ -14,9 +14,8 @@ import { DispatchList, Dispatch } from './pages/Dispatches'
 // Admin bundle is lazy-loaded: it never ships to normal visitors.
 const Admin = lazy(() => import('./admin/Admin'))
 
-// Hidden admin path. Not linked anywhere on the site. Rename to taste —
-// remember: this is obscurity, the security lives in Supabase Auth + RLS.
-const ADMIN_PATH = '/console-7f3a'
+// Admin path. Not linked anywhere on the site; the security is Supabase Auth + 2FA + RLS.
+const ADMIN_PATH = '/admin'
 
 // HashRouter URLs look like /#/about#story: the second hash is a section id.
 function ScrollManager() {

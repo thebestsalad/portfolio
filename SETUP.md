@@ -11,7 +11,7 @@ npm run dev
 ```
 
 Public site: `http://localhost:5173/#/`
-Admin console: `http://localhost:5173/#/console-7f3a` (shows a setup notice until step 2 is done)
+Admin console: `http://localhost:5173/#/admin` (shows a setup notice until step 2 is done)
 
 ## 2. Supabase (one-time, ~10 minutes)
 
@@ -54,9 +54,9 @@ Pages workflow build step:
 
 ## 4. Admin path
 
-The console lives at `/#/console-7f3a` — rename the constant `ADMIN_PATH` in
+The console lives at `/#/admin` — rename the constant `ADMIN_PATH` in
 `src/App.jsx` to whatever you want. It is not linked anywhere on the site.
-Remember: the hidden path is obscurity; the security is Supabase Auth + RLS.
+The path is not the security; Supabase Auth, 2FA and RLS are.
 
 ## 5. Content notes
 

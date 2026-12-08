@@ -4,7 +4,7 @@ import { BTN_GHOST, BTN_PRIMARY, BTN_RED, INPUT, LABEL, PROMPT } from './kit'
 import { AboutView, BriefingsView, CasesView, DispatchesView, DocketView, MediaView, SettingsView } from './content'
 
 /*
-  The Desk. Reached only via the hidden path (see App.jsx); hiding it is obscurity.
+  The Desk. Lives at /#/admin (see App.jsx); not linked from the site.
   Security lives in Supabase:
   - Authentication: Supabase Auth, password then an authenticator-app code (TOTP).
   - Authorization: Row Level Security. After supabase/v3-mfa.sql, every write needs a
