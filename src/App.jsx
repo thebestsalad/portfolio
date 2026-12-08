@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
-import { getSettings, SEED } from './lib/data'
+import { getSettings, FALLBACK } from './lib/data'
 import { Header, Footer, Loading } from './components/ui'
 import {
   HomePage,
@@ -28,7 +28,7 @@ function ScrollToTop() {
 }
 
 export default function App() {
-  const [settings, setSettings] = useState(SEED.settings)
+  const [settings, setSettings] = useState(FALLBACK.settings)
   const location = useLocation()
   const isAdmin = location.pathname.startsWith(ADMIN_PATH)
 

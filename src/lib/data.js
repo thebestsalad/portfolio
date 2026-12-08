@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import snapshot from './snapshot.json'
 
 // ---------------- SEED (fallback when Supabase not configured) ----------------
 export const SEED = {
@@ -173,6 +174,15 @@ export const SEED = {
   ]
 }
 
+// ---------------- FALLBACK ----------------
+// Supabase down or paused -> last snapshot of live content (scripts/snapshot.mjs) -> seed.
+const mergeSettings = (base, rows = []) => {
+  const out = { ...base }
+  for (const row of rows) out[row.key] = { ...out[row.key], ...row.value }
+  return out
+}
+export const FALLBACK = { ...SEED, ...snapshot, settings: mergeSettings(SEED.settings, snapshot.settings) }
+
 // ---------------- FETCHERS ----------------
 async function safeQuery(fn, fallback) {
   if (!supabase) return fallback
@@ -181,34 +191,31 @@ async function safeQuery(fn, fallback) {
     if (error) throw error
     return data && (Array.isArray(data) ? data.length : true) ? data : fallback
   } catch (e) {
-    console.warn('[data] falling back to seed:', e.message)
+    console.warn('[data] falling back to snapshot:', e.message)
     return fallback
   }
 }
 
 export async function getSettings() {
-  if (!supabase) return SEED.settings
+  if (!supabase) return FALLBACK.settings
   try {
     const { data, error } = await supabase.from('site_settings').select('key,value')
     if (error) throw error
-    if (!data?.length) return SEED.settings
-    const out = { ...SEED.settings }
-    for (const row of data) out[row.key] = { ...out[row.key], ...row.value }
-    return out
+    return data?.length ? mergeSettings(SEED.settings, data) : FALLBACK.settings
   } catch (e) {
     console.warn('[data] settings fallback:', e.message)
-    return SEED.settings
+    return FALLBACK.settings
   }
 }
 
 export const getLabs = () =>
   safeQuery(
     () => supabase.from('labs').select('*').eq('published', true).order('lab_date', { ascending: false }),
-    SEED.labs
+    FALLBACK.labs
   )
 
 export const getCategories = () =>
-  safeQuery(() => supabase.from('lab_categories').select('*').order('sort'), SEED.categories)
+  safeQuery(() => supabase.from('lab_categories').select('*').order('sort'), FALLBACK.categories)
 
 export const getLab = async (slug) => {
   const labs = await getLabs()
@@ -216,15 +223,15 @@ export const getLab = async (slug) => {
 }
 
 export const getExperience = () =>
-  safeQuery(() => supabase.from('experience').select('*').order('sort'), SEED.experience)
+  safeQuery(() => supabase.from('experience').select('*').order('sort'), FALLBACK.experience)
 
 export const getCertifications = () =>
-  safeQuery(() => supabase.from('certifications').select('*').order('sort'), SEED.certifications)
+  safeQuery(() => supabase.from('certifications').select('*').order('sort'), FALLBACK.certifications)
 
 export const getRecommendations = () =>
   safeQuery(
     () => supabase.from('recommendations').select('*').eq('published', true).order('sort'),
-    SEED.recommendations
+    FALLBACK.recommendations
   )
 
 // ---------------- UTIL ----------------

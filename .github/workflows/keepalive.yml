@@ -1,0 +1,28 @@
+name: Keep Supabase awake
+
+# Free-tier Supabase pauses a project after 7 days without traffic.
+# One read every 3 days counts as activity. A failed run (project paused or
+# down) emails you, so you hear about it before visitors do.
+# ponytail: GitHub disables cron workflows after 60 days with no repo commits;
+# it emails a warning first. Re-enable from the Actions tab, or move to Pro.
+on:
+  schedule:
+    - cron: '17 9 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Query Supabase
+        env:
+          URL: ${{ vars.VITE_SUPABASE_URL }}
+          KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          curl --fail --silent --show-error --max-time 30 \
+            "$URL/rest/v1/site_settings?select=key&limit=1" \
+            -H "apikey: $KEY" -H "Authorization: Bearer $KEY" > /dev/null
+          echo "Supabase is awake"

@@ -1,0 +1,31 @@
+{
+  "settings": [
+    {
+      "key": "profile",
+      "value": {
+        "name": "Cesar Diab",
+        "tagline": "Bachelor of Science, Computer Science - Cybersecurity, Minor in Digital Forensics ",
+        "headline": "Senior at University of Texas at San Antonio"
+      }
+    },
+    {
+      "key": "about",
+      "value": {
+        "education": {
+          "gpa": "3.97",
+          "grad": "May 2027",
+          "degree": "BS Computer Science",
+          "school": "University of Texas at San Antonio"
+        }
+      }
+    }
+  ],
+  "categories": [
+    {
+      "id": "a35cbc42-e748-4529-8dcf-30aece60e359",
+      "name": "test",
+      "sort": 0,
+      "created_at": "2026-07-08T17:31:52.353908+00:00"
+    }
+  ]
+}
