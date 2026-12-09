@@ -7,7 +7,7 @@ import { AboutView, BriefingsView, CasesView, DispatchesView, DocketView, MediaV
 /*
   The Desk. Lives at /admin (see App.jsx); not linked from the site.
   Security lives in Supabase:
-  - Authentication: Supabase Auth: password then a code / Touch ID (MFA), or a passkey on its own.
+  - Authentication: Supabase Auth: password then an authenticator-app code (TOTP), or a passkey on its own.
   - Authorization: Row Level Security. After supabase/v3-mfa.sql, every write needs a
     session verified with the code (aal2); a password alone can only read.
   - Signups are disabled in the dashboard, so the only account is yours.
@@ -16,8 +16,6 @@ import { AboutView, BriefingsView, CasesView, DispatchesView, DocketView, MediaV
 const IDLE_MS = 10 * 60 * 1000
 // Passkeys are bound to the Supabase relying party (cesarkdiab.com); they can't work on localhost.
 const PASSKEYS = /(^|\.)cesarkdiab\.com$/.test(location.hostname)
-// Relying party for WebAuthn 2FA; must match the Supabase passkey settings.
-const RP = () => ({ rpId: 'cesarkdiab.com', rpOrigins: [location.origin] })
 const cancelled = (e) => /abort|cancel|notallowed/i.test(`${e?.code} ${e?.name} ${e?.message}`)
 // How this session was signed in, from the token's "amr" claim (e.g. password, totp, passkey).
 const methods = (session) => {
@@ -186,23 +184,11 @@ function Challenge({ onDone }) {
   const [code, setCode] = useState('')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
-  const [keys, setKeys] = useState([]) // WebAuthn 2FA factors (Touch ID, security keys)
-  const [passkeys, setPasskeys] = useState(0) // passkeys registered for sign-in (a different thing)
+  const [passkeys, setPasskeys] = useState(0) // passkeys registered for sign-in
 
   useEffect(() => {
-    if (!PASSKEYS) return
-    supabase.auth.mfa.listFactors().then(({ data }) => setKeys(data?.webauthn || []))
-    supabase.auth.passkey.list().then(({ data }) => setPasskeys(data?.length || 0))
+    if (PASSKEYS) supabase.auth.passkey.list().then(({ data }) => setPasskeys(data?.length || 0))
   }, [])
-
-  async function touch(f) {
-    setBusy(true)
-    setErr('')
-    const { error } = await supabase.auth.mfa.webauthn.authenticate({ factorId: f.id, webauthn: RP() })
-    setBusy(false)
-    if (error) return cancelled(error) ? null : setErr(`That didn’t work (${error.message}). Try again, or use the code from your app.`)
-    onDone()
-  }
 
   // Swaps this password session for a passkey session, which counts as fully verified.
   async function passkey() {
@@ -240,21 +226,16 @@ function Challenge({ onDone }) {
           Use passkey
         </button>
       )}
-      {keys.map((f) => (
-        <button key={f.id} type="button" onClick={() => touch(f)} disabled={busy} className={`${BTN_PRIMARY} min-h-12`}>
-          Use {f.friendly_name || 'Touch ID / security key'}
-        </button>
-      ))}
-      {(passkeys > 0 || keys.length > 0) && (
+      {passkeys > 0 && (
         <div className="flex items-center gap-3 font-mono text-[11px] text-fg-5" aria-hidden="true">
           <span className="flex-1 h-px bg-line" />
           OR ENTER THE CODE
           <span className="flex-1 h-px bg-line" />
         </div>
       )}
-      <CodeInput value={code} onChange={setCode} autoFocus={!passkeys && !keys.length} />
+      <CodeInput value={code} onChange={setCode} autoFocus={!passkeys} />
       {err && <p role="alert" className="m-0 font-mono text-xs text-red">{err}</p>}
-      <button className={`${passkeys || keys.length ? BTN_GHOST : BTN_PRIMARY} min-h-12`} disabled={busy || code.length !== 6}>{busy ? 'Checking…' : 'Verify code'}</button>
+      <button className={`${passkeys ? BTN_GHOST : BTN_PRIMARY} min-h-12`} disabled={busy || code.length !== 6}>{busy ? 'Checking…' : 'Verify code'}</button>
       <button type="button" onClick={() => supabase.auth.signOut()} className={`${BTN_GHOST} min-h-11`}>Sign out</button>
     </Gate>
   )
@@ -566,7 +547,6 @@ function Security({ session, aal, refreshAal }) {
         {msg && <p role="status" className="mt-4 mb-0 font-mono text-xs text-fg-3">{msg}</p>}
       </section>
 
-      <TouchTwoFactor refreshAal={refreshAal} />
       <Passkeys />
     </div>
   )
@@ -708,71 +688,6 @@ function Passkeys() {
           )}
           <button type="button" onClick={add} className={`${list?.length ? BTN_GHOST : BTN_PRIMARY} mt-4`}>
             {list?.length ? '+ Add another passkey' : 'Add a passkey'}
-          </button>
-        </>
-      )}
-      {msg && <p role="status" className="mt-4 mb-0 font-mono text-xs text-fg-3">{msg}</p>}
-    </section>
-  )
-}
-
-// ---------------- TOUCH ID AS 2FA ----------------
-// A WebAuthn MFA factor: password, then Touch ID / Face ID / a security key instead of the 6-digit code.
-// Counts as 2FA (aal2), so saving works with no rule changes. The authenticator app stays as a backup.
-function TouchTwoFactor({ refreshAal }) {
-  const [keys, setKeys] = useState(null)
-  const [msg, setMsg] = useState('')
-
-  const load = () => supabase.auth.mfa.listFactors().then(({ data }) => setKeys(data?.webauthn || []))
-  useEffect(() => {
-    if (PASSKEYS) load()
-  }, [])
-
-  async function add() {
-    setMsg('')
-    const name = prompt('Name this device (shown on the sign-in screen):', /iPhone|Android/i.test(navigator.userAgent) ? 'Phone' : 'Touch ID')
-    if (!name) return
-    const { error } = await supabase.auth.mfa.webauthn.register({ friendlyName: name.slice(0, 60), webauthn: RP() })
-    if (error) return setMsg(cancelled(error) ? '' : error.message)
-    setMsg(`${name} added. Next sign-in, use it instead of the code.`)
-    load()
-    refreshAal()
-  }
-
-  async function remove(f) {
-    if (!confirm(`Remove “${f.friendly_name}” as a second factor? Your authenticator app still works.`)) return
-    const { error } = await supabase.auth.mfa.unenroll({ factorId: f.id })
-    setMsg(error ? error.message : 'Removed.')
-    load()
-    refreshAal()
-  }
-
-  return (
-    <section>
-      <h2 className="m-0 mb-4 display text-[32px] tracking-[-0.03em]">Touch ID instead of the code</h2>
-      {!PASSKEYS ? (
-        <p className="m-0 text-fg-3 leading-relaxed">Works on the live Desk at cesarkdiab.com/admin only. Here, use the code from your app.</p>
-      ) : (
-        <>
-          <p className="m-0 mb-4 text-fg-3 leading-relaxed">
-            After your password, confirm with Touch ID, Face ID or a security key instead of typing the 6-digit code. It counts as two-factor
-            sign-in; the authenticator app stays as your backup.
-          </p>
-          {!keys ? (
-            <p className="font-mono text-xs text-fg-5">Loading…</p>
-          ) : (
-            keys.map((f) => (
-              <div key={f.id} className="flex flex-wrap justify-between items-center gap-3 py-3 border-b border-line-soft">
-                <span>
-                  <span className="block font-semibold">{f.friendly_name}</span>
-                  <span className="font-mono text-[11px] text-fg-4">Added {new Date(f.created_at).toLocaleDateString()}</span>
-                </span>
-                <button type="button" onClick={() => remove(f)} className={`${BTN_GHOST} hover:border-red hover:text-red`}>Remove</button>
-              </div>
-            ))
-          )}
-          <button type="button" onClick={add} className={`${keys?.length ? BTN_GHOST : BTN_PRIMARY} mt-4`}>
-            {keys?.length ? '+ Add another device' : 'Use Touch ID for 2FA'}
           </button>
         </>
       )}
