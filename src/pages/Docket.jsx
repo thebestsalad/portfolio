@@ -4,6 +4,8 @@ import { getDispatches, getMatters, formatDate } from '../lib/data'
 import { useSettings, useTitle } from '../lib/settings'
 import { Footer, Media, SectionHead, Ticker } from '../components/ui'
 
+const DOCKET = { back: ['/docket', 'THE DOCKET'] } // header's back button returns here
+
 const RULINGS = [
   ['ADMIT', 'Admit'],
   ['EXCLUDE', 'Exclude'],
@@ -62,7 +64,7 @@ export default function Docket() {
           />
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(340px,100%),1fr))] gap-px bg-line border border-line">
             {rest.map((f) => (
-              <Link key={f.id} to={`/dispatches/${f.slug}`} className="story bg-black p-7 flex flex-col gap-3 min-h-[220px] hover:bg-[#0F0F0F]">
+              <Link key={f.id} to={`/dispatches/${f.slug}`} state={DOCKET} className="story bg-black p-7 flex flex-col gap-3 min-h-[220px] hover:bg-[#0F0F0F]">
                 {f.kicker && <span className="font-mono text-[11px] tracking-[0.14em] text-red">{f.kicker}</span>}
                 <h3 className="m-0 font-serif text-[26px] leading-[1.15] font-normal">{f.title}</h3>
                 <span className="mt-auto font-mono text-[11px] text-fg-4">
@@ -153,7 +155,7 @@ function Matter({ matter: m, matters, lead, author, pick }) {
         )}
 
         {lead && (
-          <Link to={`/dispatches/${lead.slug}`} className="story flex-[1_1_360px] min-w-0 flex flex-col gap-4">
+          <Link to={`/dispatches/${lead.slug}`} state={DOCKET} className="story flex-[1_1_360px] min-w-0 flex flex-col gap-4">
             <div className="font-mono text-xs tracking-[0.14em] text-red">LEAD FILING{lead.kicker && ` · ${lead.kicker}`}</div>
             <Media src={lead.cover_url} label="[ Courtroom-sketch style illustration ]" className="aspect-[16/10] w-full" />
             <h3 className="m-0 font-serif text-[clamp(28px,3vw,38px)] leading-[1.05] font-medium tracking-[-0.02em]">{lead.title}</h3>

@@ -66,7 +66,12 @@ export default function CaseFiles() {
                 </button>
               ))}
             </div>
-            <div className="flex gap-1.5" role="group" aria-label="View">
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="View">
+              {(filter !== 'ALL' || tool) && (
+                <button type="button" onClick={() => setParams({}, { replace: true })} className="min-h-10 px-3.5 mr-2 border border-red text-red bg-transparent cursor-pointer hover:bg-red hover:text-black">
+                  CLEAR FILTERS ✕
+                </button>
+              )}
               {['FOLDERS', 'LIST', 'BOARD'].map((v) => (
                 <button
                   key={v}
@@ -100,7 +105,12 @@ export default function CaseFiles() {
       )}
       {list.length > 0 && shown.length === 0 && (
         <section className="mx-8 my-10 pb-16">
-          <p className="m-0 font-serif italic text-xl text-fg-4">No case file matches both filters.</p>
+          <p className="m-0 font-serif italic text-xl text-fg-4">
+            No case file matches both filters.{' '}
+            <button type="button" onClick={() => setParams({}, { replace: true })} className="p-0 bg-transparent border-0 font-[inherit] italic text-white underline underline-offset-4 cursor-pointer hover:text-red">
+              Clear them
+            </button>
+          </p>
         </section>
       )}
 

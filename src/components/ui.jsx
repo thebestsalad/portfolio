@@ -29,7 +29,10 @@ function Burger({ open }) {
 }
 
 export function Header() {
-  const { pathname, key } = useLocation()
+  const { pathname, key, state } = useLocation()
+  // Inside a section (a case, a dispatch), offer a way back to its index. Docket entries say so via link state.
+  const section = pathname.split('/')[1]
+  const back = pathname.split('/').length > 2 && (state?.back || { cases: ['/cases', 'CASE FILES'], dispatches: ['/dispatches', 'DISPATCHES'] }[section])
   const [openAt, setOpenAt] = useState(null) // the location the menu was opened on
   const open = openAt === key // any navigation, back/forward included, closes it
   const close = useCallback(() => setOpenAt(null), [])
@@ -42,8 +45,13 @@ export function Header() {
           CKD
         </Link>
         <div className="flex gap-2">
+          {back && (
+            <Link to={back[0]} className={`${PILL} border-line-input hover:border-white`}>
+              <span aria-hidden="true">←</span> {back[1]}
+            </Link>
+          )}
           {pathname !== '/' && (
-            <Link to="/" className={`${PILL} border-line-input hover:border-white`}>
+            <Link to="/" className={`${PILL} border-line-input hover:border-white ${back ? 'max-md:hidden' : ''}`}>
               <span aria-hidden="true">←</span> HOME
             </Link>
           )}
