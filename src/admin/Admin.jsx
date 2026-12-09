@@ -307,7 +307,7 @@ function Desk({ session, aal, refreshAal }) {
                   type="button"
                   onClick={() => go(k)}
                   aria-current={route.view === k ? 'page' : undefined}
-                  className={`shrink-0 whitespace-nowrap min-h-11 md:min-h-10 flex justify-between items-center gap-2 px-2.5 border-0 border-b-[3px] md:border-b-0 md:border-l-[3px] text-[15px] font-semibold text-left cursor-pointer ${route.view === k ? 'bg-[#141414] text-white border-red' : 'bg-transparent text-fg-3 border-transparent hover:bg-[#141414]'}`}
+                  className={`shrink-0 whitespace-nowrap min-h-11 md:min-h-10 flex justify-between items-center gap-2 px-2.5 border-0 border-b-[3px] md:border-b-0 md:border-l-[3px] text-[15px] font-semibold text-left cursor-pointer ${route.view === k ? 'bg-raise text-white border-red' : 'bg-transparent text-fg-3 border-transparent hover:bg-raise'}`}
                 >
                   {text}
                   {k === 'security' && !secured && <span className="font-mono text-[11px] text-red">OFF</span>}
@@ -428,7 +428,7 @@ function Overview({ go, name }) {
         <ul className="m-0 p-0 list-none">
           {todo.map((t, n) => (
             <li key={n}>
-              <button type="button" onClick={() => go(t.view, t.id)} className="w-full flex flex-wrap items-center gap-x-4 gap-y-1 px-[18px] py-3 bg-transparent border-0 border-b border-line-soft text-left text-white cursor-pointer hover:bg-[#0F0F0F]">
+              <button type="button" onClick={() => go(t.view, t.id)} className="w-full flex flex-wrap items-center gap-x-4 gap-y-1 px-[18px] py-3 bg-transparent border-0 border-b border-line-soft text-left text-white cursor-pointer hover:bg-raise">
                 <span className="flex-[0_0_220px] min-w-0 font-semibold truncate">{t.where}</span>
                 <span className="flex-1 min-w-[200px] font-mono text-xs text-fg-3">{t.text}</span>
                 <span className="font-mono text-[11px] text-fg-5">EDIT →</span>
@@ -601,7 +601,7 @@ function AuditLog() {
           {rows.map((r) => (
             <li key={r.id} className="border-b border-line-soft">
               <details>
-                <summary className="flex flex-wrap items-center gap-x-5 gap-y-1 py-3 cursor-pointer list-none hover:bg-[#0F0F0F]">
+                <summary className="flex flex-wrap items-center gap-x-5 gap-y-1 py-3 cursor-pointer list-none hover:bg-raise">
                   <span className="flex-[0_0_170px] font-mono text-xs text-fg-4">{new Date(r.at).toLocaleString()}</span>
                   <span className={`flex-[0_0_64px] font-mono text-[11px] tracking-[0.1em] ${r.action === 'delete' ? 'text-red' : 'text-white'}`}>{r.action.toUpperCase()}</span>
                   <span className="flex-[1_1_260px] min-w-0 truncate">

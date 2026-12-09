@@ -44,7 +44,7 @@ export default function About() {
                 story
               </h2>
             </div>
-            <div className="flex-[999_1_640px] min-w-0 max-w-[820px] font-serif text-[22px] leading-[1.6] text-[#D8D8D8] flex flex-col gap-[22px]">
+            <div className="flex-[999_1_640px] min-w-0 max-w-[820px] font-serif text-[22px] leading-[1.6] text-fg-2 flex flex-col gap-[22px]">
               {story.map((p, n) => (
                 <p key={n} className={`m-0 ${n === 0 ? 'text-[30px] leading-[1.45] text-white' : ''}`}>{p}</p>
               ))}
@@ -171,7 +171,7 @@ function Greeting({ profile, about }) {
   )
 }
 
-const tone = (when = '') => (/in progress/i.test(when) ? 'text-[#3DDC84]' : /now|present/i.test(when) ? 'text-red' : 'text-fg-4')
+const tone = (when = '') => (/in progress/i.test(when) ? 'text-[color:var(--tag-build)]' : /now|present/i.test(when) ? 'text-red' : 'text-fg-4')
 const detail = (e) => clean(e.description) || (e.bullets || []).map(clean).filter(Boolean).join(' · ')
 const points = (e) => (e.bullets || []).map(clean).filter(Boolean)
 

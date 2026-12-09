@@ -4,6 +4,52 @@
 
 :root {
   color-scheme: dark;
+  /* Theme colours as "r g b" so Tailwind can add opacity (tailwind.config.js). Dark is the default. */
+  --c-bg: 0 0 0;
+  --c-fg: 255 255 255;
+  --c-red: 255 59 48;
+  --c-fg-2: 207 207 207;
+  --c-fg-3: 189 189 189;
+  --c-fg-4: 154 154 154;
+  --c-fg-5: 138 138 138;
+  --c-line: 38 38 38;
+  --c-line-soft: 28 28 28;
+  --c-line-strong: 51 51 51;
+  --c-line-input: 58 58 58;
+  --c-panel: 17 17 17;
+  --c-well: 10 10 10;
+  --c-raise: 18 18 18;
+  --tag-red: #ff3b30;
+  --tag-blue: #5ab0ff;
+  --tag-dfir: #f5a524;
+  --tag-hw: #b794f6;
+  --tag-build: #3ddc84;
+  --red-on-inverse: #c4261d; /* red text on a bg-white (inverted) block */
+}
+
+/* Light: every text colour clears WCAG AA (4.5:1) on the page; red and tag colours darken to stay readable. */
+:root.light {
+  color-scheme: light;
+  --c-bg: 250 250 248;
+  --c-fg: 10 10 10;
+  --c-red: 215 0 21;
+  --c-fg-2: 38 38 38;
+  --c-fg-3: 64 64 64;
+  --c-fg-4: 89 89 89;
+  --c-fg-5: 107 107 107;
+  --c-line: 222 222 218;
+  --c-line-soft: 232 232 228;
+  --c-line-strong: 200 200 196;
+  --c-line-input: 176 176 172;
+  --c-panel: 240 240 236;
+  --c-well: 243 243 240;
+  --c-raise: 238 238 234;
+  --tag-red: #d70015;
+  --tag-blue: #0060c0;
+  --tag-dfir: #a15c00;
+  --tag-hw: #6b46c1;
+  --tag-build: #1c7a47;
+  --red-on-inverse: #ff6259;
 }
 
 html {
@@ -19,8 +65,8 @@ a {
 }
 
 ::selection {
-  background: #ff3b30;
-  color: #000;
+  background: rgb(var(--c-red));
+  color: rgb(var(--c-bg));
 }
 
 a:focus-visible,
@@ -28,7 +74,7 @@ button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 2px solid #ff3b30;
+  outline: 2px solid rgb(var(--c-red));
   outline-offset: 2px;
 }
 
@@ -56,7 +102,7 @@ select:focus-visible {
 
   /* Striped stand-in where a photo or video goes */
   .ph {
-    background: repeating-linear-gradient(135deg, #0e0e0e 0 10px, #0a0a0a 10px 20px);
+    background: repeating-linear-gradient(135deg, rgb(var(--c-panel)) 0 10px, rgb(var(--c-well)) 10px 20px);
   }
 
   /* Headline underline on story hover */

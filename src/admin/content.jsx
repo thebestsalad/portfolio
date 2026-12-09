@@ -78,7 +78,7 @@ function FolderPreview({ c }) {
           <span className="w-[9px] h-[9px] rounded-full" style={{ background: TAG_COLORS[c.type] }} />
         </div>
         <div className="absolute top-4 left-3.5 right-3.5 h-[60px] bg-sheet" />
-        <div className="relative bg-panel rounded-[0_6px_6px_6px] shadow-[inset_0_0_0_1px_#333] p-[18px] min-h-[230px] flex flex-col gap-2.5">
+        <div className="relative bg-panel rounded-[0_6px_6px_6px] shadow-[inset_0_0_0_1px_rgb(var(--c-line-strong))] p-[18px] min-h-[230px] flex flex-col gap-2.5">
           <div className="bg-white text-black px-2.5 py-2 font-mono text-[11px] leading-[1.6]">
             CASE NO. <b>{c.case_no}</b> · {c.type}
           </div>

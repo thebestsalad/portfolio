@@ -60,12 +60,12 @@ export function DispatchList() {
           <ol className="m-0 p-0 list-none">
             {rest.map((d) => (
               <li key={d.id} className="border-b border-line">
-                <Link to={`/dispatches/${d.slug}`} className="story flex flex-wrap gap-x-8 gap-y-2 py-7 hover:bg-[#0F0F0F]">
+                <Link to={`/dispatches/${d.slug}`} className="story flex flex-wrap gap-x-8 gap-y-2 py-7 hover:bg-raise">
                   <span className="flex-[0_0_120px] font-mono text-xs text-fg-4 pt-1.5">{formatDate(d.published_at)}</span>
                   <span className="flex-[1_1_420px] min-w-0">
                     {d.kicker && <span className="block font-mono text-[11px] tracking-[0.14em] text-red">{d.kicker}</span>}
                     <h3 className="mt-2 mb-0 font-serif text-[28px] leading-[1.12] font-medium">{d.title}</h3>
-                    {d.deck && <span className="block mt-2 text-[15px] leading-[1.5] text-[#A8A8A8]">{d.deck}</span>}
+                    {d.deck && <span className="block mt-2 text-[15px] leading-[1.5] text-fg-3">{d.deck}</span>}
                   </span>
                   {d.read_time && <span className="flex-[0_0_auto] font-mono text-xs text-fg-4 pt-1.5">{d.read_time}</span>}
                 </Link>
@@ -138,7 +138,7 @@ export function Dispatch() {
           />
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-px bg-line border border-line">
             {more.map((x) => (
-              <Link key={x.id} to={`/dispatches/${x.slug}`} className="story bg-black p-7 flex flex-col gap-3 min-h-[200px] hover:bg-[#0F0F0F]">
+              <Link key={x.id} to={`/dispatches/${x.slug}`} className="story bg-black p-7 flex flex-col gap-3 min-h-[200px] hover:bg-raise">
                 {x.kicker && <span className="font-mono text-[11px] tracking-[0.14em] text-red">{x.kicker}</span>}
                 <h3 className="m-0 font-serif text-[26px] leading-[1.15] font-normal">{x.title}</h3>
                 <span className="mt-auto font-mono text-[11px] text-fg-4">{formatDate(x.published_at)}</span>

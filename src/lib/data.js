@@ -132,7 +132,8 @@ export function toolIndex(cases) {
   return [...seen.values()].sort((a, b) => b.count - a.count || a.tool.localeCompare(b.tool))
 }
 
-export const TAG_COLORS = { RED: '#FF3B30', BLUE: '#5AB0FF', DFIR: '#F5A524', HW: '#B794F6', BUILD: '#3DDC84' }
+// CSS variables, so each theme picks a readable shade (index.css).
+export const TAG_COLORS = { RED: 'var(--tag-red)', BLUE: 'var(--tag-blue)', DFIR: 'var(--tag-dfir)', HW: 'var(--tag-hw)', BUILD: 'var(--tag-build)' }
 
 // ---------------- FETCHERS ----------------
 // Falls back only when Supabase errors. An empty result is real ("nothing published"),

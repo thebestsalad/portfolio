@@ -2,6 +2,41 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useSettings } from '../lib/settings'
 
+// Light/dark switch. public/theme.js sets the starting mode before the page draws; a choice is remembered.
+function ThemeToggle() {
+  const [light, setLight] = useState(() => document.documentElement.classList.contains('light'))
+  function flip() {
+    const next = !light
+    document.documentElement.classList.toggle('light', next)
+    try {
+      localStorage.setItem('theme', next ? 'light' : 'dark')
+    } catch {
+      // storage blocked: the switch still works for this visit
+    }
+    setLight(next)
+  }
+  return (
+    <button
+      type="button"
+      onClick={flip}
+      aria-label={light ? 'Switch to dark mode' : 'Switch to light mode'}
+      title={light ? 'Dark mode' : 'Light mode'}
+      className={`${PILL} w-11 justify-center px-0 bg-transparent text-white border-line-input hover:border-white`}
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="w-5 h-5 shrink-0" aria-hidden="true">
+        {light ? (
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+        ) : (
+          <>
+            <circle cx="12" cy="12" r="4.5" />
+            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+          </>
+        )}
+      </svg>
+    </button>
+  )
+}
+
 // ---------------- HEADER + MENU ----------------
 // A home button and a burger that opens a full-screen, numbered index of the site.
 const NAV = [
@@ -13,8 +48,8 @@ const NAV = [
   { to: '/#contact', label: 'Contact', note: 'Open a line' }
 ]
 
-const BAR = 'flex items-center justify-between gap-4 px-8 py-[18px] border-b border-line'
-const PILL = 'min-h-11 inline-flex items-center gap-3 px-4 border font-mono text-xs tracking-[0.14em] cursor-pointer transition-colors'
+const BAR = 'flex items-center justify-between gap-4 px-5 md:px-8 py-[18px] border-b border-line'
+const PILL = 'min-h-11 inline-flex items-center gap-3 px-4 whitespace-nowrap border font-mono text-xs tracking-[0.14em] cursor-pointer transition-colors'
 
 // Three bars that fold into an X.
 function Burger({ open }) {
@@ -55,15 +90,17 @@ export function Header() {
               <span aria-hidden="true">←</span> HOME
             </Link>
           )}
+          <ThemeToggle />
           <button
             ref={button}
             type="button"
             onClick={() => setOpenAt(key)}
             aria-expanded={open}
             aria-controls="site-menu"
-            className={`${PILL} bg-white text-black border-white hover:bg-red hover:border-red`}
+            aria-label="Menu"
+            className={`${PILL} max-sm:px-3 bg-white text-black border-white hover:bg-red hover:border-red`}
           >
-            MENU <Burger open={false} />
+            <span className="max-sm:hidden">MENU</span> <Burger open={false} />
           </button>
         </div>
       </header>
@@ -282,7 +319,7 @@ export function MarkdownLite({ text }) {
         }
         if (block.startsWith('```') && block.endsWith('```')) {
           return (
-            <pre key={i} className="bg-well border border-line p-5 font-mono text-sm leading-[1.7] text-[#D8D8D8] whitespace-pre-wrap overflow-x-auto">
+            <pre key={i} className="bg-well border border-line p-5 font-mono text-sm leading-[1.7] text-fg-2 whitespace-pre-wrap overflow-x-auto">
               {block.replace(/^```\w*\n?/, '').replace(/```$/, '')}
             </pre>
           )

@@ -61,7 +61,7 @@ export default function CaseFiles() {
                   aria-pressed={t === filter}
                   className={`min-h-10 px-3.5 border border-line-input inline-flex items-center gap-2 cursor-pointer ${toggle(t === filter)}`}
                 >
-                  <span className="w-2 h-2" style={{ background: TAG_COLORS[t] || '#FFFFFF' }} aria-hidden="true" />
+                  <span className="w-2 h-2" style={{ background: TAG_COLORS[t] || 'rgb(var(--c-fg))' }} aria-hidden="true" />
                   {t}
                 </button>
               ))}
@@ -124,7 +124,7 @@ export default function CaseFiles() {
       {view === 'LIST' && (
         <section className="m-8 border-t border-line">
           {shown.map((c) => (
-            <div key={c.id} className="flex flex-wrap items-center gap-x-8 gap-y-3 px-2 py-5 border-b border-line hover:bg-[#0F0F0F]">
+            <div key={c.id} className="flex flex-wrap items-center gap-x-8 gap-y-3 px-2 py-5 border-b border-line hover:bg-raise">
               <span className="flex-[0_0_72px] font-mono font-bold text-sm">{c.case_no}</span>
               <Link to={`/cases/${c.slug}`} className="story flex-[3_1_340px]">
                 <h3 className="m-0 display text-[26px] leading-none tracking-[-0.03em]">{c.title}</h3>
@@ -176,19 +176,19 @@ function Folder({ c, tab, compact = false }) {
       </div>
       {/* The sheet: tucked inside the cover at rest; on hover it rises in front of the tab. */}
       <div
-        className={`absolute z-[2] top-11 left-[10px] right-[10px] h-[96px] bg-sheet px-4 pt-3 font-mono text-xs text-black shadow-[0_-4px_14px_rgba(0,0,0,.35)] ${ease} group-hover:-translate-y-[58px] group-hover:-rotate-1 group-focus-visible:-translate-y-[58px] group-focus-visible:-rotate-1`}
+        className={`absolute z-[2] top-11 left-[10px] right-[10px] h-[96px] bg-sheet px-4 pt-3 font-mono text-xs text-ink shadow-[0_-4px_14px_rgba(0,0,0,.35)] ${ease} group-hover:-translate-y-[58px] group-hover:-rotate-1 group-focus-visible:-translate-y-[58px] group-focus-visible:-rotate-1`}
         aria-hidden="true"
       >
-        <div className="flex justify-between items-baseline gap-3 pb-1.5 border-b border-black/25 font-bold">
+        <div className="flex justify-between items-baseline gap-3 pb-1.5 border-b border-ink/25 font-bold">
           <span className="truncate">RE: {c.title}</span>
           <span className="shrink-0">{c.case_no}</span>
         </div>
         <div className="mt-2 flex flex-col gap-1.5">
-          <span className="h-[3px] w-[86%] bg-black/15" />
-          <span className="h-[3px] w-[68%] bg-black/15" />
+          <span className="h-[3px] w-[86%] bg-ink/15" />
+          <span className="h-[3px] w-[68%] bg-ink/15" />
         </div>
       </div>
-      <div className={`relative z-[3] bg-panel rounded-[0_6px_6px_6px] shadow-[inset_0_0_0_1px_#333,0_14px_30px_rgba(0,0,0,.45)] ${compact ? 'p-[18px] min-h-[240px]' : 'p-[22px] min-h-[300px]'} flex flex-col gap-3.5 ${ease} group-hover:translate-y-1 group-focus-visible:translate-y-1`}>
+      <div className={`relative z-[3] bg-panel rounded-[0_6px_6px_6px] shadow-[inset_0_0_0_1px_rgb(var(--c-line-strong)),0_14px_30px_rgba(0,0,0,.45)] ${compact ? 'p-[18px] min-h-[240px]' : 'p-[22px] min-h-[300px]'} flex flex-col gap-3.5 ${ease} group-hover:translate-y-1 group-focus-visible:translate-y-1`}>
         <div className="bg-white text-black px-3.5 py-2.5 font-mono text-[13px] leading-[1.6] flex justify-between gap-3">
           <span className="shrink-0 whitespace-nowrap">
             CASE NO. <b>{c.case_no}</b>

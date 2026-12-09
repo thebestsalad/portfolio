@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { sameTool, toolsOf } from '../lib/data'
 
 /*
@@ -15,16 +15,25 @@ const shared = (a, b) => toolsOf(a).filter((t) => toolsOf(b).some((u) => sameToo
 
 // `file` renders the picked case as a folder (the Case Files page passes its Folder).
 export default function EvidenceBoard({ cases, file }) {
-  const [selId, setSel] = useState(null)
-  const cols = Math.min(4, cases.length)
+  const [selId, setSelId] = useState(null)
+  const narrow = useNarrow()
+  const aside = useRef(null)
+  // On a phone the folder opens below the board: bring it into view.
+  const setSel = (id) => {
+    setSelId(id)
+    if (narrow && id) setTimeout(() => aside.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
+  }
+  const cols = narrow ? 1 : Math.min(4, cases.length)
   const rows = Math.ceil(cases.length / cols)
-  const height = rows * ROW + 40
+  const row = narrow ? 190 : ROW
+  const height = rows * row + 40
 
   // ponytail: n² pairs; fine for dozens of case files.
   const pins = cases.map((c, i) => ({
     c,
-    x: Math.min(865, Math.max(135, ((i % cols) + 0.5) * (W / cols) + (((i * 37) % 7) - 3) * 12)), // cards are 190px: keep them on the board at its 720px minimum
-    y: Math.floor(i / cols) * ROW + ROW / 2 + 20 + (((i * 53) % 5) - 2) * 14,
+    // Cards are 190px. Desktop: a loose grid kept on the board at its 720px minimum. Phone: one zig-zag column.
+    x: narrow ? 500 + (i % 2 ? 1 : -1) * 90 + (((i * 37) % 5) - 2) * 15 : Math.min(865, Math.max(135, ((i % cols) + 0.5) * (W / cols) + (((i * 37) % 7) - 3) * 12)),
+    y: Math.floor(i / cols) * row + row / 2 + 20 + (((i * 53) % 5) - 2) * (narrow ? 6 : 14),
     r: ((i * 29) % 7) - 3
   }))
   const sel = pins.find((p) => p.c.id === selId)
@@ -42,15 +51,15 @@ export default function EvidenceBoard({ cases, file }) {
   )
 
   return (
-    <section className="px-8 pt-10 pb-16 flex flex-wrap gap-6 items-start">
+    <section className="px-5 md:px-8 pt-10 pb-16 flex flex-wrap gap-6 items-start">
       <div className="flex-[999_1_720px] min-w-0 overflow-x-auto border border-line">
         <div
-          className="relative min-w-[720px] bg-[#0B0B0B] [background-image:radial-gradient(#1C1C1C_1px,transparent_1px)] [background-size:22px_22px]"
+          className="relative md:min-w-[720px] bg-well [background-image:radial-gradient(rgb(var(--c-line))_1px,transparent_1px)] [background-size:22px_22px]"
           style={{ height }}
         >
           <svg viewBox={`0 0 ${W} ${height}`} preserveAspectRatio="none" className="absolute inset-0 w-full h-full" aria-hidden="true">
-            {dim && <path d={dim} fill="none" stroke="#3A3A3A" strokeWidth="1.5" strokeDasharray="4 5" vectorEffect="non-scaling-stroke" />}
-            {hot && <path d={hot} fill="none" stroke="#FF3B30" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />}
+            {dim && <path d={dim} fill="none" className="stroke-line-input" strokeWidth="1.5" strokeDasharray="4 5" vectorEffect="non-scaling-stroke" />}
+            {hot && <path d={hot} fill="none" className="stroke-red" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />}
           </svg>
           {pins.map((p) => {
             const on = p === sel
@@ -61,7 +70,7 @@ export default function EvidenceBoard({ cases, file }) {
                 type="button"
                 onClick={() => setSel(on ? null : p.c.id)}
                 aria-pressed={on}
-                className="absolute w-[190px] pt-4 pb-3.5 px-3.5 bg-sheet text-black border-0 text-left cursor-pointer flex flex-col gap-1.5 shadow-[0_10px_22px_rgba(0,0,0,.55)] transition duration-200 hover:shadow-[0_0_0_2px_#FF3B30,0_14px_28px_rgba(0,0,0,.6)]"
+                className="absolute w-[min(190px,62%)] pt-4 pb-3.5 px-3.5 bg-sheet text-ink border-0 text-left cursor-pointer flex flex-col gap-1.5 shadow-[0_10px_22px_rgba(0,0,0,.55)] transition duration-200 hover:shadow-[0_0_0_2px_#FF3B30,0_14px_28px_rgba(0,0,0,.6)]"
                 style={{
                   left: `${p.x / 10}%`,
                   top: p.y,
@@ -76,14 +85,14 @@ export default function EvidenceBoard({ cases, file }) {
                   <span style={{ color: INK[p.c.type] }}>■ {p.c.type}</span>
                 </span>
                 <span className="display text-[17px] leading-[1.05] tracking-[-0.02em]">{p.c.title}</span>
-                {p.c.tools && <span className="font-mono text-[10px] text-[#444]">{toolsOf(p.c).join(' · ')}</span>}
+                {p.c.tools && <span className="font-mono text-[10px] text-ink/70">{toolsOf(p.c).join(' · ')}</span>}
               </button>
             )
           })}
         </div>
       </div>
 
-      <aside className="flex-[1_1_340px] min-w-0 flex flex-col gap-4" aria-live="polite">
+      <aside ref={aside} className="flex-[1_1_340px] min-w-0 flex flex-col gap-4 scroll-mt-4" aria-live="polite">
         {sel ? (
           <>
             <div key={sel.c.id} className="menu-item">
@@ -121,4 +130,17 @@ export default function EvidenceBoard({ cases, file }) {
       </aside>
     </section>
   )
+}
+
+// True below Tailwind's md breakpoint, kept in step with the window.
+function useNarrow() {
+  const query = '(max-width: 767px)'
+  const [narrow, setNarrow] = useState(() => matchMedia(query).matches)
+  useEffect(() => {
+    const m = matchMedia(query)
+    const on = () => setNarrow(m.matches)
+    m.addEventListener('change', on)
+    return () => m.removeEventListener('change', on)
+  }, [])
+  return narrow
 }

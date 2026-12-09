@@ -6,8 +6,8 @@ import { useTitle } from '../lib/settings'
 import { NotFound } from './Errors'
 
 const LENS = {
-  red: { label: 'ATTACKER VIEW', color: '#FF3B30' },
-  blue: { label: 'DEFENDER VIEW', color: '#5AB0FF' }
+  red: { label: 'ATTACKER VIEW', color: 'var(--tag-red)' },
+  blue: { label: 'DEFENDER VIEW', color: 'var(--tag-blue)' }
 }
 
 export default function CaseFile() {
@@ -115,15 +115,15 @@ function Dossier({ c, hasSteps, hasFindings }) {
           <div className="flex-[1_1_300px] max-w-[440px] flex flex-col gap-9 pt-2">
             {c.cover_url && <Exhibit c={c} />}
             {contents.length > 0 && (
-              <nav aria-label="Contents" className="relative -rotate-1 bg-sheet text-black pl-12 pr-5 py-4 font-mono text-[13px] leading-[1.9] [clip-path:polygon(18px_0,100%_0,100%_100%,18px_100%,0_calc(100%-18px),0_18px)]">
-                <span className="absolute left-5 top-5 w-3 h-3 rounded-full bg-black" aria-hidden="true" />
+              <nav aria-label="Contents" className="relative -rotate-1 bg-sheet text-ink pl-12 pr-5 py-4 font-mono text-[13px] leading-[1.9] [clip-path:polygon(18px_0,100%_0,100%_100%,18px_100%,0_calc(100%-18px),0_18px)]">
+                <span className="absolute left-5 top-5 w-3 h-3 rounded-full bg-ink" aria-hidden="true" />
                 <b className="tracking-[0.12em]">EVIDENCE INDEX</b>
                 {contents.map(([label, href], n) => (
                   <div key={label}>
                     {href.startsWith('#') ? (
-                      <Link to={href} className="text-black hover:underline">0{n + 1} · {label}</Link>
+                      <Link to={href} className="text-ink hover:underline">0{n + 1} · {label}</Link>
                     ) : (
-                      <a href={href} target="_blank" rel="noreferrer" className="text-black hover:underline">0{n + 1} · {label}</a>
+                      <a href={href} target="_blank" rel="noreferrer" className="text-ink hover:underline">0{n + 1} · {label}</a>
                     )}
                   </div>
                 ))}
@@ -140,10 +140,10 @@ function Dossier({ c, hasSteps, hasFindings }) {
 function Exhibit({ c }) {
   const fromPdf = c.report_url && c.cover_url.includes('/cases/pdf-cover-')
   const figure = (
-    <figure className="relative m-0 bg-white px-2.5 pt-2.5 pb-[38px] rotate-[1.5deg] shadow-[0_14px_30px_rgba(0,0,0,.5)] transition-transform duration-300 group-hover:rotate-0">
+    <figure className="relative m-0 bg-paper px-2.5 pt-2.5 pb-[38px] rotate-[1.5deg] shadow-[0_14px_30px_rgba(0,0,0,.5)] transition-transform duration-300 group-hover:rotate-0">
       <div className="absolute -top-4 left-7 w-[18px] h-[48px] border-[3px] border-[#8A8F98] rounded-[9px]" aria-hidden="true" />
       <Media src={c.cover_url} alt={`Exhibit A: ${c.title}`} className={`w-full ${fromPdf ? 'aspect-[3/4] object-top' : 'aspect-[4/3]'}`} />
-      <figcaption className="absolute bottom-2.5 left-3 right-3 flex justify-between font-mono text-[12px] text-black">
+      <figcaption className="absolute bottom-2.5 left-3 right-3 flex justify-between font-mono text-[12px] text-ink">
         <span>EXHIBIT A{fromPdf && ' · REPORT'}</span>
         <span>{fromPdf ? 'OPEN PDF ↗' : c.case_no}</span>
       </figcaption>
@@ -179,7 +179,7 @@ function Reconstruction({ steps }) {
                 onClick={() => setLens(k)}
                 aria-pressed={k === lens}
                 className="min-h-12 px-5 border-0 font-mono text-xs font-medium tracking-[0.1em] cursor-pointer"
-                style={k === lens ? { background: l.color, color: '#000' } : { background: 'transparent', color: '#fff' }}
+                style={k === lens ? { background: l.color, color: 'rgb(var(--c-bg))' } : { background: 'transparent', color: 'rgb(var(--c-fg))' }}
               >
                 {l.label}
               </button>
@@ -196,7 +196,7 @@ function Reconstruction({ steps }) {
               onClick={() => setS(n)}
               aria-current={n === s ? 'step' : undefined}
               className={`w-full h-full min-h-[72px] px-4 py-3 text-left border-0 border-t-[3px] flex flex-col gap-1 cursor-pointer ${n === s ? 'bg-white text-black' : n < s ? 'bg-black text-white' : 'bg-black text-fg-5'}`}
-              style={{ borderTopColor: n <= s ? lc : '#262626' }}
+              style={{ borderTopColor: n <= s ? lc : 'rgb(var(--c-line))' }}
             >
               <span className="font-mono text-[11px] tracking-[0.1em] opacity-70">{String(n + 1).padStart(2, '0')}</span>
               <span className="text-[15px] font-bold tracking-[0.02em]">{st.phase}</span>
@@ -226,7 +226,7 @@ function Reconstruction({ steps }) {
             <span>{cur.pane}</span>
             <span style={{ color: lc }} aria-hidden="true">●</span>
           </div>
-          <pre className="m-0 p-5 font-mono text-sm leading-[1.7] text-[#D8D8D8] whitespace-pre-wrap overflow-x-auto min-h-[260px]">{cur.code}</pre>
+          <pre className="m-0 p-5 font-mono text-sm leading-[1.7] text-fg-2 whitespace-pre-wrap overflow-x-auto min-h-[260px]">{cur.code}</pre>
         </div>
       </div>
       <p className="mt-3.5 mb-0 font-mono text-[11px] text-fg-5">Payloads are redacted on the public site. Full detail lives in the report.</p>

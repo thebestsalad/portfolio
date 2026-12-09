@@ -5,22 +5,30 @@ export default {
   theme: {
     extend: {
       colors: {
-        red: { DEFAULT: '#FF3B30', ink: '#C4261D' }, // the one accent; ink = red text on white
+        // Themed: values live in index.css (:root = dark, .light = light). "black" is the page, "white" the ink,
+        // so bg-white text-black buttons invert in either mode.
+        black: 'rgb(var(--c-bg) / <alpha-value>)',
+        white: 'rgb(var(--c-fg) / <alpha-value>)',
+        red: { DEFAULT: 'rgb(var(--c-red) / <alpha-value>)', ink: '#C4261D' }, // the one accent; ink = red text on paper (fixed)
         fg: {
-          2: '#CFCFCF', // serif body copy
-          3: '#BDBDBD', // secondary text
-          4: '#9A9A9A', // meta, captions
-          5: '#8A8A8A' // faint labels, placeholders
+          2: 'rgb(var(--c-fg-2) / <alpha-value>)', // serif body copy
+          3: 'rgb(var(--c-fg-3) / <alpha-value>)', // secondary text
+          4: 'rgb(var(--c-fg-4) / <alpha-value>)', // meta, captions
+          5: 'rgb(var(--c-fg-5) / <alpha-value>)' // faint labels, placeholders
         },
         line: {
-          DEFAULT: '#262626', // rules and grid gaps
-          soft: '#1C1C1C', // row dividers
-          strong: '#333333', // folder edges
-          input: '#3A3A3A' // buttons and fields
+          DEFAULT: 'rgb(var(--c-line) / <alpha-value>)', // rules and grid gaps
+          soft: 'rgb(var(--c-line-soft) / <alpha-value>)', // row dividers
+          strong: 'rgb(var(--c-line-strong) / <alpha-value>)', // folder edges
+          input: 'rgb(var(--c-line-input) / <alpha-value>)' // buttons and fields
         },
-        panel: '#111111', // folder body
-        well: '#0A0A0A', // code panes, inputs
+        panel: 'rgb(var(--c-panel) / <alpha-value>)', // folder body
+        well: 'rgb(var(--c-well) / <alpha-value>)', // code panes, inputs
+        raise: 'rgb(var(--c-raise) / <alpha-value>)', // hover rows
+        // Paper stays paper in both modes.
         sheet: '#E8E8E8', // paper peeking out of a folder
+        paper: '#FFFFFF', // photo frames
+        ink: '#0A0A0A', // text on paper
       },
       fontFamily: {
         sans: ['"Inter Tight Variable"', 'system-ui', 'sans-serif'],

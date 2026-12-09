@@ -64,7 +64,7 @@ export default function Docket() {
           />
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(340px,100%),1fr))] gap-px bg-line border border-line">
             {rest.map((f) => (
-              <Link key={f.id} to={`/dispatches/${f.slug}`} state={DOCKET} className="story bg-black p-7 flex flex-col gap-3 min-h-[220px] hover:bg-[#0F0F0F]">
+              <Link key={f.id} to={`/dispatches/${f.slug}`} state={DOCKET} className="story bg-black p-7 flex flex-col gap-3 min-h-[220px] hover:bg-raise">
                 {f.kicker && <span className="font-mono text-[11px] tracking-[0.14em] text-red">{f.kicker}</span>}
                 <h3 className="m-0 font-serif text-[26px] leading-[1.15] font-normal">{f.title}</h3>
                 <span className="mt-auto font-mono text-[11px] text-fg-4">
@@ -144,7 +144,7 @@ function Matter({ matter: m, matters, lead, author, pick }) {
             </div>
             <ol className="m-0 p-0 list-none">
               {m.timeline.map((t, n) => (
-                <li key={n} className={`grid grid-cols-[56px_1fr] sm:grid-cols-[56px_120px_1fr] gap-x-4 gap-y-1 py-4 border-b border-line-soft ${t.highlight ? 'bg-[#140606]' : ''}`}>
+                <li key={n} className={`grid grid-cols-[56px_1fr] sm:grid-cols-[56px_120px_1fr] gap-x-4 gap-y-1 py-4 border-b border-line-soft ${t.highlight ? 'bg-red/10' : ''}`}>
                   <span className={`font-mono text-xs pt-1 ${t.highlight ? 'text-red' : 'text-fg-5'}`}>{String(n + 1).padStart(2, '0')}</span>
                   <span className={`font-mono text-xs pt-1 ${t.highlight ? 'text-red' : 'text-fg-4'}`}>{t.date}</span>
                   <span className={`col-start-2 sm:col-start-auto text-[17px] leading-[1.45] ${t.highlight ? 'text-white font-semibold' : 'text-fg-2'}`}>{t.text}</span>
@@ -244,7 +244,7 @@ function Bench({ cases }) {
               </div>
               <div className="display text-[30px] leading-none tracking-[-0.03em]">Likely: {ex.answer}</div>
               <p className="m-0 font-serif text-[19px] leading-[1.5]">{ex.why}</p>
-              <p className="m-0 font-mono text-[11px] text-[#555]">Analysis, not legal advice.</p>
+              <p className="m-0 font-mono text-[11px] text-fg-5">Analysis, not legal advice.</p>
             </>
           ) : (
             <>

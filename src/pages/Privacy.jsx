@@ -15,7 +15,7 @@ The pages are served by GitHub Pages, and the case files, dispatches and Docket 
 
 ## What stays in your browser
 
-When you rule on a hypothetical in “You be the judge” on The Docket, your answers are saved in your browser’s local storage so the score survives a reload. They never leave your device. Clearing this site’s data in your browser deletes them.
+When you rule on a hypothetical in “You be the judge” on The Docket, your answers are saved in your browser’s local storage so the score survives a reload. They never leave your device. Clearing this site’s data in your browser deletes them. If you switch between light and dark mode, that choice is kept the same way, as one word (“light” or “dark”).
 
 ## Email
 

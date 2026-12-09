@@ -364,7 +364,7 @@ export function TableEditor({ table, title, schema, order = 'created_at', ascend
                   type="button"
                   onClick={() => choose(r)}
                   aria-current={on ? 'true' : undefined}
-                  className={`w-full min-h-[58px] flex items-center gap-3 px-5 border-0 border-b border-line-soft text-left cursor-pointer ${on ? 'bg-white text-black' : 'bg-black text-white hover:bg-[#0F0F0F]'}`}
+                  className={`w-full min-h-[58px] flex items-center gap-3 px-5 border-0 border-b border-line-soft text-left cursor-pointer ${on ? 'bg-white text-black' : 'bg-black text-white hover:bg-raise'}`}
                 >
                   <span className="flex-1 min-w-0">
                     <span className="block text-[15px] font-bold truncate">{rowTitle(r) || 'Untitled'}</span>
