@@ -13,11 +13,10 @@ export const SEED = {
       email: 'cesarkdiab@gmail.com',
       avatar_url: '/headshot.jpg',
       resume_url: '',
-      socials: {
-        linkedin: 'https://www.linkedin.com/in/cesar-diab',
-        github: 'https://github.com/thebestsalad',
-        htb: 'HTB-EB1BCAD53B'
-      }
+      links: [
+        { label: 'GitHub', url: 'https://github.com/thebestsalad' },
+        { label: 'LinkedIn', url: 'https://www.linkedin.com/in/cesar-diab' }
+      ]
     },
     about: {
       body: 'I work at the intersection of cybersecurity and digital forensics: acquiring evidence, reconstructing incidents, and writing reports that hold up to scrutiny. Coursework and lab work span memory forensics with Volatility, malware reverse engineering, libpcap tooling in C, and hardening competitions. I also build and run production web infrastructure.',

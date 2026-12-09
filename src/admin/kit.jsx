@@ -375,7 +375,7 @@ export function TableEditor({ table, title, schema, order = 'created_at', ascend
 }
 
 // ---------------- SETTINGS EDITOR (one site_settings key) ----------------
-export function SettingsEditor({ settingKey, title, schema, note }) {
+export function SettingsEditor({ settingKey, title, schema, note, prepare = (v) => v }) {
   const [value, setValue] = useState(null)
   const [dirty, setDirty] = useState(false)
   const [msg, setMsg] = useState('')
@@ -386,8 +386,8 @@ export function SettingsEditor({ settingKey, title, schema, note }) {
       .select('value')
       .eq('key', settingKey)
       .maybeSingle()
-      .then(({ data, error }) => (error ? setMsg(error.message) : setValue(data?.value || {})))
-  }, [settingKey])
+      .then(({ data, error }) => (error ? setMsg(error.message) : setValue(prepare(data?.value || {}))))
+  }, [settingKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const save = async () => {
     const { error } = await supabase.from('site_settings').upsert({ key: settingKey, value, updated_at: new Date().toISOString() })

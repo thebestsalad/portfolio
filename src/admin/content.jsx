@@ -3,6 +3,12 @@ import { supabase } from '../lib/supabase'
 import { TAG_COLORS } from '../lib/data'
 import { SettingsEditor, SubTabs, TableEditor, UploadButton, BTN_GHOST, IMAGE_TYPES, LABEL } from './kit'
 
+// Old profiles kept fixed `socials` (github, linkedin, htb); turn them into named links once.
+const withLinks = ({ socials, ...p }) => ({
+  ...p,
+  links: p.links || [['GitHub', socials?.github], ['LinkedIn', socials?.linkedin]].filter(([, url]) => url).map(([label, url]) => ({ label, url }))
+})
+
 const slugify = (s = '') =>
   s.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-').slice(0, 80)
 const withSlug = (r) => ({ ...r, slug: r.slug || slugify(r.title) })
@@ -318,12 +324,12 @@ export function SettingsView() {
             { key: 'headline', label: 'Headline', type: 'text' },
             { key: 'avatar_url', label: 'Profile photo', type: 'image', folder: 'site' },
             { key: 'resume_url', label: 'Résumé (PDF)', type: 'file', folder: 'site', accept: 'application/pdf' },
-            { key: 'socials', label: 'Links', type: 'object', of: [
-              { key: 'github', label: 'GitHub URL', type: 'text', mono: true },
-              { key: 'linkedin', label: 'LinkedIn URL', type: 'text', mono: true },
-              { key: 'htb', label: 'Hack The Box ID', type: 'text', mono: true }
+            { key: 'links', label: 'Links (footer)', type: 'list', title: (l) => l.label, hint: 'Shown in this order. Use a full https:// address.', of: [
+              { key: 'label', label: 'Link name', type: 'text' },
+              { key: 'url', label: 'URL', type: 'text', mono: true }
             ] }
           ]}
+          prepare={withLinks}
         />
       ) : (
         <SettingsEditor
