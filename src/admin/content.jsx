@@ -92,6 +92,41 @@ function FolderPreview({ c }) {
   )
 }
 
+// ---------------- CASE FILE JSON IMPORT ----------------
+// Takes one case file object (see the brief) and keeps only what the editor knows, in the right shape.
+// Anything that would end up in a link must be http(s), so pasted JSON can't plant a javascript: URL.
+const str = (v) => (v === undefined || v === null ? '' : String(v).trim())
+const url = (v) => (/^https?:\/\//i.test(str(v)) ? str(v) : '')
+const lens = (v = {}) => ({ title: str(v.title), pane: str(v.pane), text: str(v.text), code: v.code === undefined ? '' : String(v.code) })
+
+function caseFromJson(o) {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('Each case file must be a JSON object.')
+  const type = str(o.type).toUpperCase()
+  const status = str(o.status).toUpperCase()
+  const c = {
+    case_no: str(o.case_no).toUpperCase(),
+    title: str(o.title),
+    slug: slugify(str(o.slug)),
+    type: type in TAG_COLORS ? type : 'BUILD',
+    status: status === 'IN PROGRESS' ? 'IN PROGRESS' : 'CLOSED',
+    opened: str(o.opened),
+    tools: Array.isArray(o.tools) ? o.tools.map(str).join(' · ') : str(o.tools),
+    role: str(o.role),
+    target: str(o.target),
+    featured: o.featured === true,
+    summary: str(o.summary),
+    tags: Array.isArray(o.tags) ? o.tags.map(str).filter(Boolean) : [],
+    cover_url: url(o.cover_url),
+    report_url: url(o.report_url),
+    steps: Array.isArray(o.steps) ? o.steps.map((s) => ({ phase: str(s?.phase).toUpperCase(), red: lens(s?.red), blue: lens(s?.blue) })) : [],
+    findings: Array.isArray(o.findings) ? o.findings.map((f) => ({ severity: str(f?.severity).toUpperCase(), title: str(f?.title), impact: str(f?.impact) })) : [],
+    description: str(o.description),
+    published: false // always review an import before it goes live
+  }
+  if (!c.title) throw new Error('A case file in the JSON has no title.')
+  return c
+}
+
 export const CasesView = ({ initialId }) => (
   <TableEditor
     table="labs"
@@ -106,6 +141,8 @@ export const CasesView = ({ initialId }) => (
     prepare={withSlug}
     publicPath={(r) => `/cases/${r.slug}`}
     preview={(c) => <FolderPreview c={c} />}
+    fromJson={caseFromJson}
+    matchKeys={['case_no', 'slug']}
   />
 )
 

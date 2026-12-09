@@ -234,7 +234,7 @@ function ListEditor({ items, onChange, blank, title, render, inline }) {
 
 // ---------------- TABLE EDITOR ----------------
 // List of rows on the left, the selected row's form on the right.
-export function TableEditor({ table, title, schema, order = 'created_at', ascending = false, rowTitle, rowMeta, blank, prepare = (r) => r, publicPath, preview, initialId, publishable = true }) {
+export function TableEditor({ table, title, schema, order = 'created_at', ascending = false, rowTitle, rowMeta, blank, prepare = (r) => r, publicPath, preview, initialId, publishable = true, fromJson, matchKeys = [] }) {
   const [rows, setRows] = useState(null)
   const [sel, setSel] = useState(null) // the row being edited (a draft copy)
   const [dirty, setDirty] = useState(false)
@@ -273,6 +273,44 @@ export function TableEditor({ table, title, schema, order = 'created_at', ascend
     await load(res.data.id)
   }
 
+  // Import JSON: one object fills the form for review (an existing row with the same case no. or
+  // slug is updated rather than duplicated); a list is added straight in as drafts.
+  const importJson = async (file) => {
+    if (!file || (dirty && !confirm('Discard unsaved changes?'))) return
+    setMsg('')
+    try {
+      const parsed = JSON.parse(await file.text())
+      const list = (Array.isArray(parsed) ? parsed : [parsed]).map(fromJson)
+      if (!list.length) return setMsg('That file has no case files in it.')
+      const existing = (r) => rows.find((x) => matchKeys.some((k) => r[k] && x[k] === r[k]))
+      if (list.length === 1) {
+        const r = list[0]
+        const old = existing(r)
+        const base = typeof blank === 'function' ? blank(rows) : { ...blank }
+        setSel(old ? { ...old, ...r, id: old.id, published: old.published } : { ...base, ...r, [matchKeys[0]]: r[matchKeys[0]] || base[matchKeys[0]] })
+        setDirty(true)
+        return setMsg(old ? `Imported over “${rowTitle(old)}”. Review, then Save.` : 'Imported. Review, then Save.')
+      }
+      const fresh = list.filter((r) => !existing(r))
+      if (!confirm(`Add ${fresh.length} new draft${fresh.length === 1 ? '' : 's'}?${fresh.length < list.length ? ` ${list.length - fresh.length} already exist and will be skipped.` : ''}`)) return
+      let next = rows
+      for (const r of fresh) {
+        const base = typeof blank === 'function' ? blank(next) : { ...blank }
+        const row = prepare({ ...base, ...r, [matchKeys[0]]: r[matchKeys[0]] || base[matchKeys[0]] })
+        const res = await supabase.from(table).insert(row).select().single()
+        if (res.error) {
+          setMsg(`Stopped at “${row.title}”: ${friendly(res.error)}`)
+          return load()
+        }
+        next = [...next, res.data]
+      }
+      setMsg(`Added ${fresh.length} draft${fresh.length === 1 ? '' : 's'}.`)
+      load()
+    } catch (e) {
+      setMsg(e instanceof SyntaxError ? 'That isn’t valid JSON.' : e.message)
+    }
+  }
+
   const remove = async () => {
     if (!sel.id || !confirm(`Delete “${rowTitle(sel)}”? This cannot be undone.`)) return
     const { error } = await supabase.from(table).delete().eq('id', sel.id)
@@ -289,10 +327,27 @@ export function TableEditor({ table, title, schema, order = 'created_at', ascend
       <section className={`w-full md:flex-[1_1_300px] md:max-w-[400px] md:border-r border-line ${sel ? 'hidden md:block' : ''}`}>
         <div className="flex justify-between items-center px-5 py-[18px] border-b border-line">
           <h2 className="m-0 display text-[22px] tracking-[-0.02em]">{title}</h2>
-          <button type="button" onClick={() => choose(typeof blank === 'function' ? blank(rows) : { ...blank })} className={`${BTN_PRIMARY} min-h-9 px-3`}>
-            + New
-          </button>
+          <div className="flex gap-1.5">
+            {fromJson && (
+              <label className={`${BTN_GHOST} min-h-9 px-3 inline-flex items-center`} title="Import case files from a .json file">
+                Import JSON
+                <input
+                  type="file"
+                  accept="application/json,.json"
+                  className="sr-only"
+                  onChange={(e) => {
+                    importJson(e.target.files?.[0])
+                    e.target.value = ''
+                  }}
+                />
+              </label>
+            )}
+            <button type="button" onClick={() => choose(typeof blank === 'function' ? blank(rows) : { ...blank })} className={`${BTN_PRIMARY} min-h-9 px-3`}>
+              + New
+            </button>
+          </div>
         </div>
+        {msg && !sel && <p role="status" className="m-0 px-5 py-3 border-b border-line font-mono text-xs text-fg-3">{msg}</p>}
         <ul className="m-0 p-0 list-none">
           {rows.map((r) => {
             const on = sel?.id === r.id
