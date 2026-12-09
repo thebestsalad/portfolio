@@ -116,18 +116,27 @@ export default function CaseFiles() {
 function Folder({ c, tab }) {
   const ease = 'transition-transform duration-300 ease-out'
   return (
-    <Link to={`/cases/${c.slug}`} className="group relative block pt-[34px]">
+    // Back to front: tab (z-1), sheet (z-2), folder cover (z-3). `isolate` keeps these z's inside the card.
+    <Link to={`/cases/${c.slug}`} className="group relative isolate block pt-[34px]">
       <div className={`absolute z-[1] top-0 ${tab} w-[150px] h-10 bg-white text-black rounded-t-[10px] flex items-center justify-between px-3.5 font-mono font-bold text-[15px]`}>
         <span>{c.case_no}</span>
         <span className="w-2.5 h-2.5 rounded-full" style={{ background: TAG_COLORS[c.type] }} aria-hidden="true" />
       </div>
+      {/* The sheet: tucked inside the cover at rest; on hover it rises in front of the tab. */}
       <div
-        className={`absolute top-5 left-[18px] right-[18px] h-[90px] bg-sheet px-3.5 py-2.5 font-mono text-xs text-black truncate ${ease} group-hover:-translate-y-[54px] group-hover:-rotate-1 group-focus-visible:-translate-y-[54px]`}
+        className={`absolute z-[2] top-11 left-[10px] right-[10px] h-[96px] bg-sheet px-4 pt-3 font-mono text-xs text-black shadow-[0_-4px_14px_rgba(0,0,0,.35)] ${ease} group-hover:-translate-y-[58px] group-hover:-rotate-1 group-focus-visible:-translate-y-[58px] group-focus-visible:-rotate-1`}
         aria-hidden="true"
       >
-        RE: {c.title}
+        <div className="flex justify-between items-baseline gap-3 pb-1.5 border-b border-black/25 font-bold">
+          <span className="truncate">RE: {c.title}</span>
+          <span className="shrink-0">{c.case_no}</span>
+        </div>
+        <div className="mt-2 flex flex-col gap-1.5">
+          <span className="h-[3px] w-[86%] bg-black/15" />
+          <span className="h-[3px] w-[68%] bg-black/15" />
+        </div>
       </div>
-      <div className={`relative bg-panel rounded-[0_6px_6px_6px] shadow-[inset_0_0_0_1px_#333,0_14px_30px_rgba(0,0,0,.45)] p-[22px] min-h-[300px] flex flex-col gap-3.5 ${ease} group-hover:translate-y-1`}>
+      <div className={`relative z-[3] bg-panel rounded-[0_6px_6px_6px] shadow-[inset_0_0_0_1px_#333,0_14px_30px_rgba(0,0,0,.45)] p-[22px] min-h-[300px] flex flex-col gap-3.5 ${ease} group-hover:translate-y-1 group-focus-visible:translate-y-1`}>
         <div className="bg-white text-black px-3.5 py-2.5 font-mono text-[13px] leading-[1.6] flex justify-between gap-3">
           <span>
             CASE NO. <b>{c.case_no}</b>
