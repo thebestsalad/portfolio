@@ -381,7 +381,7 @@ export function MediaView() {
           setFolder(f)
         }}
       />
-      <div className="px-8 py-6 flex flex-col gap-6">
+      <div className="px-4 md:px-8 py-6 flex flex-col gap-6">
         <div className="flex flex-wrap items-center gap-4">
           <UploadButton folder={folder} accept={`${IMAGE_TYPES},application/pdf`} label={`Upload to ${folder}`} onUploaded={(_, name) => { setMsg(`Uploaded ${name}`); load() }} />
           {msg && <span className="font-mono text-xs text-fg-4">{msg}</span>}

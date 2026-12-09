@@ -122,7 +122,7 @@ function Folder({ c, tab }) {
         <span className="w-2.5 h-2.5 rounded-full" style={{ background: TAG_COLORS[c.type] }} aria-hidden="true" />
       </div>
       <div
-        className={`absolute top-5 left-[18px] right-[18px] h-[90px] bg-sheet px-3.5 py-2.5 font-mono text-xs text-black truncate ${ease} group-hover:-translate-y-[26px] group-hover:-rotate-1 group-focus-visible:-translate-y-[26px]`}
+        className={`absolute top-5 left-[18px] right-[18px] h-[90px] bg-sheet px-3.5 py-2.5 font-mono text-xs text-black truncate ${ease} group-hover:-translate-y-[54px] group-hover:-rotate-1 group-focus-visible:-translate-y-[54px]`}
         aria-hidden="true"
       >
         RE: {c.title}

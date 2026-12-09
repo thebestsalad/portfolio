@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getCases, TAG_COLORS } from '../lib/data'
-import { Footer, Loading, MarkdownLite, Media, SectionHead } from '../components/ui'
+import { Footer, Loading, MarkdownLite, Media, SectionHead, Stamp } from '../components/ui'
 import { useTitle } from '../lib/settings'
 import { NotFound } from './Errors'
 
@@ -66,53 +66,60 @@ function Dossier({ c, hasSteps, hasFindings }) {
   ].filter(Boolean)
 
   return (
-    <section className="px-8 pt-14 pb-6">
-      <div className="relative pt-10 max-w-[1240px] mx-auto">
-        <div className="absolute z-[1] top-0 left-0 w-[220px] h-12 bg-white rounded-t-xl flex items-center justify-between px-[18px] font-mono font-bold text-lg text-black">
-          <span>{c.case_no}</span>
-          <span className="w-3 h-3 rounded-full" style={{ background: TAG_COLORS[c.type] }} aria-hidden="true" />
+    <section className="px-8 pt-12 pb-10">
+      <div className="max-w-[1240px] mx-auto">
+        {/* Evidence tape + the report's typed header */}
+        <div className="h-2 bg-[repeating-linear-gradient(135deg,#FF3B30_0_14px,#000_14px_28px)]" aria-hidden="true" />
+        <div className="flex flex-wrap justify-between gap-x-6 gap-y-1.5 py-3 border-b border-line font-mono text-xs tracking-[0.1em] text-fg-4">
+          <span>
+            CASE NO. <span className="text-white font-bold">{c.case_no}</span>
+          </span>
+          <span className="inline-flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full" style={{ background: TAG_COLORS[c.type] }} aria-hidden="true" />
+            {typeLine}
+          </span>
+          {c.opened && <span>OPENED {c.opened.toUpperCase()}</span>}
         </div>
-        <div className="bg-panel rounded-[0_8px_8px_8px] shadow-[inset_0_0_0_1px_#333] p-[clamp(16px,3vw,36px)] flex flex-wrap gap-8 items-start">
-          {/* The report sheet */}
-          <div className="relative flex-[999_1_560px] min-w-0 bg-white text-black px-[clamp(20px,3.5vw,44px)] pt-10 pb-[100px] shadow-[0_10px_24px_rgba(0,0,0,.25)]">
-            <div className="flex flex-wrap justify-between gap-x-6 gap-y-2 font-mono text-sm tracking-[0.06em] border-b-2 border-black pb-3">
-              <span>CASE FILE {c.case_no}</span>
-              <span>TYPE: {typeLine}</span>
-              {c.opened && <span>OPENED: {c.opened}</span>}
-            </div>
-            <h1 className="mt-7 mb-0 display text-[clamp(48px,6.5vw,100px)] leading-[0.84] tracking-[-0.05em] break-words">{c.title}</h1>
-            <p className="mt-6 mb-0 max-w-[680px] font-mono text-lg leading-[1.6]">{c.summary}</p>
+
+        <div className="pt-10 flex flex-wrap gap-x-14 gap-y-12 items-start">
+          {/* The report */}
+          <div className="flex-[999_1_560px] min-w-0">
+            <div className="kicker">INVESTIGATION REPORT</div>
+            <h1 className="mt-3 mb-0 display text-[clamp(44px,6.5vw,100px)] leading-[0.84] tracking-[-0.05em] break-words">{c.title}</h1>
+            {c.status && <Stamp status={c.status} className="mt-7 text-[20px] opacity-90" />}
+            <p className="mt-7 mb-0 max-w-[720px] font-mono text-base md:text-lg leading-[1.65] text-fg-2">{c.summary}</p>
             {meta.length > 0 && (
-              <dl className="mt-7 mb-0 grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] border-t border-dashed border-fg-4 font-mono text-sm">
+              <dl className="mt-9 mb-0 grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-px bg-line border border-line font-mono text-sm">
                 {meta.map(([k, v]) => (
-                  <div key={k} className="pt-3 pr-3">
-                    <dt className="text-[#6B6B6B]">{k}</dt>
-                    <dd className="m-0 font-bold">{v}</dd>
+                  <div key={k} className="bg-black px-4 py-3.5">
+                    <dt className="text-[11px] tracking-[0.12em] text-fg-5">{k}</dt>
+                    <dd className="m-0 mt-1.5 text-white">{v}</dd>
                   </div>
                 ))}
               </dl>
             )}
-            <span className={`stamp absolute right-9 bottom-[30px] text-[26px] opacity-90 border-4 px-4 py-1.5 tracking-[0.14em] ${c.status === 'CLOSED' ? 'text-red' : 'text-black'}`}>
-              {c.status}
-            </span>
           </div>
 
-          {/* Exhibit + contents */}
-          <div className="flex-[1_1_300px] flex flex-col gap-5">
-            <figure className="relative m-0 bg-white px-2.5 pt-2.5 pb-[34px] shadow-[0_10px_22px_rgba(0,0,0,.3)]">
-              <div className="absolute -top-3.5 left-[30px] w-[18px] h-[46px] border-[3px] border-[#8A8F98] rounded-[9px]" aria-hidden="true" />
+          {/* Clipped evidence + an evidence tag for the contents */}
+          <div className="flex-[1_1_300px] max-w-[440px] flex flex-col gap-9 pt-2">
+            <figure className="relative m-0 bg-white px-2.5 pt-2.5 pb-[38px] rotate-[1.5deg] shadow-[0_14px_30px_rgba(0,0,0,.5)]">
+              <div className="absolute -top-4 left-7 w-[18px] h-[48px] border-[3px] border-[#8A8F98] rounded-[9px]" aria-hidden="true" />
               <Media src={c.cover_url} alt={`Exhibit A: ${c.title}`} label="[ EXHIBIT A ]" className="aspect-[4/3] w-full text-[11px]" />
-              <figcaption className="absolute bottom-2 left-3 font-mono text-[13px] text-black">EXHIBIT A</figcaption>
+              <figcaption className="absolute bottom-2.5 left-3 right-3 flex justify-between font-mono text-[12px] text-black">
+                <span>EXHIBIT A</span>
+                <span>{c.case_no}</span>
+              </figcaption>
             </figure>
             {contents.length > 0 && (
-              <nav aria-label="Contents" className="bg-white text-black px-[18px] py-4 font-mono text-[13px] leading-[1.8]">
-                <b>CONTENTS</b>
+              <nav aria-label="Contents" className="relative -rotate-1 bg-sheet text-black pl-12 pr-5 py-4 font-mono text-[13px] leading-[1.9] [clip-path:polygon(18px_0,100%_0,100%_100%,18px_100%,0_calc(100%-18px),0_18px)]">
+                <span className="absolute left-5 top-5 w-3 h-3 rounded-full bg-black" aria-hidden="true" />
+                <b className="tracking-[0.12em]">EVIDENCE INDEX</b>
                 {contents.map(([label, href], n) => (
                   <div key={label}>
                     {href.startsWith('#') ? (
-                      <Link to={href} className="text-black hover:underline">0{n + 1} {label}</Link>
+                      <Link to={href} className="text-black hover:underline">0{n + 1} · {label}</Link>
                     ) : (
-                      <a href={href} target="_blank" rel="noreferrer" className="text-black hover:underline">0{n + 1} {label}</a>
+                      <a href={href} target="_blank" rel="noreferrer" className="text-black hover:underline">0{n + 1} · {label}</a>
                     )}
                   </div>
                 ))}

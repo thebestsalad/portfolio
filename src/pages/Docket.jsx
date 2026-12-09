@@ -104,60 +104,64 @@ function Matter({ matter: m, matters, lead, author, pick }) {
         </div>
       )}
 
-      <div className="flex flex-wrap gap-12">
-        <div className="flex-[999_1_600px] min-w-0 flex flex-col gap-[22px]">
-          <div className="border border-white px-7 py-[26px] flex flex-wrap gap-6 font-serif">
-            <div className="flex-[3_1_280px] sm:border-r border-line-input sm:pr-6 text-xl leading-[1.35]">
-              {m.caption}
-              {m.subcaption && (
-                <>
-                  <br />
-                  <span className="italic">{m.subcaption}</span>
-                </>
-              )}
-            </div>
-            <dl className="m-0 flex-[2_1_200px] font-mono text-xs leading-loose text-fg-3">
-              {(m.details || []).filter((d) => d.value).map((d) => (
+      {/* The caption, as on a filing */}
+      <div className="border border-white">
+        <div className="flex flex-wrap justify-between items-center gap-3 px-5 md:px-7 py-3 border-b border-line-input font-mono text-[11px] tracking-[0.14em] text-fg-4">
+          <span>MATTER ON THE DOCKET · {m.title.toUpperCase()}</span>
+          {m.status && <span className="px-2.5 py-1 border border-red text-red">{m.status.toUpperCase()}</span>}
+        </div>
+        <div className="flex flex-wrap">
+          <div className="flex-[3_1_340px] px-5 md:px-7 py-7 font-serif text-[clamp(22px,2.6vw,32px)] leading-[1.25]">
+            {m.caption}
+            {m.subcaption && <span className="block mt-1 italic text-fg-2">{m.subcaption}</span>}
+          </div>
+          {(m.details || []).some((d) => d.value) && (
+            <dl className="m-0 flex-[2_1_260px] px-5 md:px-7 py-7 border-t md:border-t-0 md:border-l border-line-input flex flex-col gap-3 font-mono text-xs">
+              {m.details.filter((d) => d.value).map((d) => (
                 <div key={d.label}>
-                  <dt className="inline">{d.label} · </dt>
-                  <dd className="inline m-0">{d.value}</dd>
+                  <dt className="text-[11px] tracking-[0.12em] text-fg-5">{d.label}</dt>
+                  <dd className="m-0 mt-1 text-white">{d.value}</dd>
                 </div>
               ))}
-              {m.status && (
-                <div>
-                  <dt className="inline">STATUS · </dt>
-                  <dd className="inline m-0 text-red">{m.status}</dd>
-                </div>
-              )}
             </dl>
-          </div>
-
-          {lead && (
-            <Link to={`/dispatches/${lead.slug}`} className="story flex flex-col gap-[22px]">
-              <Media src={lead.cover_url} label="[ Courtroom-sketch style illustration ]" className="aspect-[16/8] w-full" />
-              {lead.kicker && <div className="font-mono text-xs tracking-[0.14em] text-red">LEAD · {lead.kicker}</div>}
-              <h3 className="m-0 font-serif text-[42px] leading-none font-medium tracking-[-0.02em]">{lead.title}</h3>
-              {lead.deck && <p className="m-0 font-serif text-[21px] leading-[1.5] text-fg-2 max-w-[760px]">{lead.deck}</p>}
-              <div className="text-sm text-fg-4">
-                {[`By ${author}`, formatDate(lead.published_at), lead.read_time].filter(Boolean).join(' · ')}
-              </div>
-            </Link>
           )}
         </div>
+      </div>
 
+      <div className="mt-12 flex flex-wrap gap-12 items-start">
         {m.timeline?.length > 0 && (
-          <aside className="flex-[1_1_340px]">
-            <div className="kicker pb-3.5 border-b border-line">PROCEEDINGS · {m.title.toUpperCase()}</div>
+          <div className="flex-[999_1_560px] min-w-0">
+            <div className="flex flex-wrap justify-between items-baseline gap-3 pb-3 border-b-4 border-white">
+              <h2 className="m-0 display text-[clamp(28px,3vw,40px)] leading-none tracking-[-0.035em]">Docket entries</h2>
+              {m.status_as_of && <span className="font-serif italic text-[15px] text-fg-4">Status as of {m.status_as_of}</span>}
+            </div>
+            <div className="hidden sm:grid grid-cols-[56px_120px_1fr] gap-4 py-2.5 border-b border-line font-mono text-[11px] tracking-[0.14em] text-fg-5" aria-hidden="true">
+              <span>NO.</span>
+              <span>DATE</span>
+              <span>PROCEEDING</span>
+            </div>
             <ol className="m-0 p-0 list-none">
               {m.timeline.map((t, n) => (
-                <li key={n} className="flex gap-[18px] py-[18px] border-b border-line-soft">
-                  <span className={`flex-[0_0_96px] font-mono text-xs pt-[3px] ${t.highlight ? 'text-red' : 'text-fg-4'}`}>{t.date}</span>
-                  <span className="text-[17px] leading-[1.4]">{t.text}</span>
+                <li key={n} className={`grid grid-cols-[56px_1fr] sm:grid-cols-[56px_120px_1fr] gap-x-4 gap-y-1 py-4 border-b border-line-soft ${t.highlight ? 'bg-[#140606]' : ''}`}>
+                  <span className={`font-mono text-xs pt-1 ${t.highlight ? 'text-red' : 'text-fg-5'}`}>{String(n + 1).padStart(2, '0')}</span>
+                  <span className={`font-mono text-xs pt-1 ${t.highlight ? 'text-red' : 'text-fg-4'}`}>{t.date}</span>
+                  <span className={`col-start-2 sm:col-start-auto text-[17px] leading-[1.45] ${t.highlight ? 'text-white font-semibold' : 'text-fg-2'}`}>{t.text}</span>
                 </li>
               ))}
             </ol>
-            {m.status_as_of && <p className="mt-4 mb-0 font-serif italic text-[15px] text-fg-5">Status as of {m.status_as_of}.</p>}
-          </aside>
+          </div>
+        )}
+
+        {lead && (
+          <Link to={`/dispatches/${lead.slug}`} className="story flex-[1_1_360px] min-w-0 flex flex-col gap-4">
+            <div className="font-mono text-xs tracking-[0.14em] text-red">LEAD FILING{lead.kicker && ` · ${lead.kicker}`}</div>
+            <Media src={lead.cover_url} label="[ Courtroom-sketch style illustration ]" className="aspect-[16/10] w-full" />
+            <h3 className="m-0 font-serif text-[clamp(28px,3vw,38px)] leading-[1.05] font-medium tracking-[-0.02em]">{lead.title}</h3>
+            {lead.deck && <p className="m-0 font-serif text-[19px] leading-[1.5] text-fg-2">{lead.deck}</p>}
+            <div className="text-sm text-fg-4">
+              {[`By ${author}`, formatDate(lead.published_at), lead.read_time].filter(Boolean).join(' · ')}
+            </div>
+          </Link>
         )}
       </div>
     </section>
@@ -212,9 +216,9 @@ function Bench({ cases }) {
       </div>
 
       <div className="flex flex-wrap gap-px bg-line border border-line">
-        <div className="flex-[999_1_560px] min-w-0 bg-black p-9 flex flex-col gap-5">
+        <div className="flex-[999_1_560px] min-w-0 bg-black p-6 md:p-9 flex flex-col gap-5">
           <div className="font-mono text-xs tracking-[0.12em] text-fg-4">{ex.caption}</div>
-          <div className="font-serif text-[30px] leading-[1.3]">{ex.facts}</div>
+          <div className="font-serif text-[clamp(22px,2.4vw,30px)] leading-[1.3]">{ex.facts}</div>
           <div className="font-mono text-xs tracking-[0.12em] text-fg-4 mt-2">YOUR RULING</div>
           <div className="flex flex-wrap gap-2.5">
             {RULINGS.map(([k, label]) => (
@@ -230,7 +234,7 @@ function Bench({ cases }) {
             ))}
           </div>
         </div>
-        <div className={`flex-[1_1_380px] p-9 flex flex-col gap-3.5 ${pick ? 'bg-white text-black' : 'bg-well text-white'}`} aria-live="polite">
+        <div className={`flex-[1_1_380px] p-6 md:p-9 flex flex-col gap-3.5 ${pick ? 'bg-white text-black' : 'bg-well text-white'}`} aria-live="polite">
           {pick ? (
             <>
               <div className="font-mono text-xs tracking-[0.14em] text-red-ink">

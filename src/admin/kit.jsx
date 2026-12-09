@@ -282,11 +282,11 @@ export function TableEditor({ table, title, schema, order = 'created_at', ascend
     load()
   }
 
-  if (!rows) return <p className="p-8 font-mono text-xs text-fg-5">{msg || 'Loading…'}</p>
+  if (!rows) return <p className="p-4 md:p-8 font-mono text-xs text-fg-5">{msg || 'Loading…'}</p>
 
   return (
     <div className="flex flex-wrap min-h-[calc(100vh-67px)]">
-      <section className="flex-[1_1_300px] max-w-[400px] border-r border-line">
+      <section className={`w-full md:flex-[1_1_300px] md:max-w-[400px] md:border-r border-line ${sel ? 'hidden md:block' : ''}`}>
         <div className="flex justify-between items-center px-5 py-[18px] border-b border-line">
           <h2 className="m-0 display text-[22px] tracking-[-0.02em]">{title}</h2>
           <button type="button" onClick={() => choose(typeof blank === 'function' ? blank(rows) : { ...blank })} className={`${BTN_PRIMARY} min-h-9 px-3`}>
@@ -321,13 +321,14 @@ export function TableEditor({ table, title, schema, order = 'created_at', ascend
         </ul>
       </section>
 
-      <section className="flex-[999_1_520px] min-w-0 px-8 py-7">
+      <section className={`flex-[999_1_520px] min-w-0 px-4 md:px-8 py-7 ${sel ? '' : 'hidden md:block'}`}>
         {!sel ? (
           <p className="font-mono text-xs text-fg-5">Pick an item on the left, or create a new one.</p>
         ) : (
           <div className="flex flex-col gap-6">
-            <div className="sticky top-0 z-10 -mx-8 px-8 py-3 bg-black border-b border-line flex flex-wrap justify-between items-center gap-3">
-              <div className="font-mono text-xs text-fg-4 tracking-[0.08em]">
+            <div className="sticky top-0 z-10 -mx-4 md:-mx-8 px-4 md:px-8 py-3 bg-black border-b border-line flex flex-wrap justify-between items-center gap-3">
+              <div className="min-w-0 font-mono text-xs text-fg-4 tracking-[0.08em]">
+                <button type="button" onClick={() => choose(null)} className={`${BTN_GHOST} md:hidden mr-3 font-mono text-xs`}>← All</button>
                 {sel.id ? 'EDITING' : 'NEW'} · {rowTitle(sel) || 'Untitled'} {dirty && <span className="text-red">· unsaved</span>}
                 {msg && <span className="ml-2 text-white">{msg}</span>}
               </div>
@@ -395,10 +396,10 @@ export function SettingsEditor({ settingKey, title, schema, note }) {
     setMsg(`Saved ${new Date().toLocaleTimeString()}`)
   }
 
-  if (!value) return <p className="p-8 font-mono text-xs text-fg-5">{msg || 'Loading…'}</p>
+  if (!value) return <p className="p-4 md:p-8 font-mono text-xs text-fg-5">{msg || 'Loading…'}</p>
   return (
-    <div className="px-8 py-7 flex flex-col gap-6 max-w-[1100px]">
-      <div className="sticky top-0 z-10 -mx-8 px-8 py-3 bg-black border-b border-line flex flex-wrap justify-between items-center gap-3">
+    <div className="px-4 md:px-8 py-7 flex flex-col gap-6 max-w-[1100px]">
+      <div className="sticky top-0 z-10 -mx-4 md:-mx-8 px-4 md:px-8 py-3 bg-black border-b border-line flex flex-wrap justify-between items-center gap-3">
         <div>
           <h2 className="m-0 display text-[22px] tracking-[-0.02em]">{title}</h2>
           {note && <p className="m-0 mt-1 font-mono text-[11px] text-fg-5">{note}</p>}
@@ -431,7 +432,7 @@ function friendly(error) {
 // Small segmented control for sub-views inside a section.
 export function SubTabs({ tabs, value, onChange }) {
   return (
-    <div className="flex gap-1.5 px-8 pt-5 font-mono text-xs" role="tablist">
+    <div className="flex gap-1.5 px-4 md:px-8 pt-5 font-mono text-xs" role="tablist">
       {tabs.map(([k, label]) => (
         <button
           key={k}
