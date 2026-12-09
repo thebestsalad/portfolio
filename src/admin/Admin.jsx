@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from 'react'
+import React, { Suspense, lazy, useEffect, useState } from 'react'
 import { supabase, supabaseConfigured } from '../lib/supabase'
 import { useTitle } from '../lib/settings'
 import { BTN_GHOST, BTN_PRIMARY, BTN_RED, INPUT, LABEL, PROMPT } from './kit'
 import { AboutView, BriefingsView, CasesView, DispatchesView, DocketView, MediaView, SettingsView } from './content'
+
+const Redact = lazy(() => import('./Redact')) // pulls in the PDF libraries only when opened
 
 /*
   The Desk. Lives at /admin (see App.jsx); not linked from the site.
@@ -41,6 +43,8 @@ const NAV = [
   ['about', 'About'],
   ['h', 'MEDIA'],
   ['media', 'Media'],
+  ['h', 'TOOLS'],
+  ['redact', 'Redact'],
   ['h', 'SYSTEM'],
   ['security', 'Security'],
   ['log', 'Security log'],
@@ -273,6 +277,11 @@ function Desk({ session, aal, refreshAal }) {
     briefings: <BriefingsView />,
     about: <AboutView />,
     media: <MediaView />,
+    redact: (
+      <Suspense fallback={<p className="p-4 md:p-8 font-mono text-xs text-fg-5">Loading…</p>}>
+        <Redact />
+      </Suspense>
+    ),
     security: <Security session={session} aal={aal} refreshAal={refreshAal} />,
     log: <AuditLog />,
     settings: <SettingsView />
