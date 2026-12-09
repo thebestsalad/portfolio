@@ -45,7 +45,7 @@ writeFileSync(
   new URL('sitemap.xml', DIST),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map((p) => `  <url><loc>${DOMAIN}${p}</loc></url>`).join('\n')}\n</urlset>\n`
 )
-writeFileSync(new URL('robots.txt', DIST), `User-agent: *\nAllow: /\nSitemap: ${DOMAIN}/sitemap.xml\n`)
+writeFileSync(new URL('robots.txt', DIST), `User-agent: *\nAllow: /\nDisallow: /evidence/\nSitemap: ${DOMAIN}/sitemap.xml\n`)
 
 writeFileSync(new URL('404.html', DIST), html.replace(/<title>[^<]*<\/title>/, `<title>Not found · ${SITE}</title>`))
 

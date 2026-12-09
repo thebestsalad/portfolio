@@ -34,6 +34,11 @@ export default function Terminal({ cases = [] }) {
 
   // command → lines to print, or a page to open (a function).
   function answer(c) {
+    // Not in help on purpose: the medium flag starts here.
+    if (/^ls\s+(-\w*a\w*)$/.test(c)) return ['.  ..  .bash_history  cases/  specialties']
+    if (c === 'cat .bash_history' || c === 'history')
+      return ['cd /evidence', 'ls', 'exhibit-a.png  cf-00-report.pdf', 'strings exhibit-a.png | less', '# note to self: rot13 is not encryption', 'clear']
+    if (/^(cd|ls)\s+\/?evidence\/?$/.test(c)) return ['permission denied. try fetching it like a browser would.']
     const [word, ...args] = c.split(/\s+/)
     const arg = args.join(' ')
     const page = (path, label) => () => {
