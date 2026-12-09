@@ -7,7 +7,7 @@ import { AboutView, BriefingsView, CasesView, DispatchesView, DocketView, MediaV
 /*
   The Desk. Lives at /admin (see App.jsx); not linked from the site.
   Security lives in Supabase:
-  - Authentication: Supabase Auth, password then an authenticator-app code (TOTP).
+  - Authentication: Supabase Auth: password then a code / Touch ID (MFA), or a passkey on its own.
   - Authorization: Row Level Security. After supabase/v3-mfa.sql, every write needs a
     session verified with the code (aal2); a password alone can only read.
   - Signups are disabled in the dashboard, so the only account is yours.
@@ -28,6 +28,10 @@ const methods = (session) => {
     return 'unknown'
   }
 }
+// A passkey is already two factors in one (your device + Touch ID / Face ID / PIN), so a passkey
+// session gets full access with no code. The database agrees: see supabase/v3-passkey.sql.
+const passkeyed = (session) => /passkey|webauthn/i.test(methods(session))
+const verified = (session, aal) => aal?.currentLevel === 'aal2' || passkeyed(session)
 
 const NAV = [
   ['h', 'CONTENT'],
@@ -72,7 +76,7 @@ export default function Admin() {
   if (!supabaseConfigured) {
     return (
       <Shell>
-        <div className="max-w-xl px-8 py-24">
+        <div className="max-w-xl px-4 md:px-8 py-24">
           <h1 className="display text-[44px] leading-[0.9] tracking-[-0.045em]">Desk unavailable</h1>
           <p className="mt-4 text-fg-3 leading-relaxed">
             Supabase isn’t configured. Set <code className="font-mono">VITE_SUPABASE_URL</code> and{' '}
@@ -84,7 +88,7 @@ export default function Admin() {
   }
   if (!ready || (session && !aal)) return <Shell />
   if (!session) return <Login />
-  if (aal.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') return <Challenge onDone={refreshAal} />
+  if (aal.nextLevel === 'aal2' && !verified(session, aal)) return <Challenge onDone={refreshAal} />
   return <Desk session={session} aal={aal} refreshAal={refreshAal} />
 }
 
@@ -95,7 +99,7 @@ function Gate({ kicker, title, children, onSubmit }) {
   return (
     <Shell>
       <div className="min-h-screen flex items-center justify-center px-4">
-        <form onSubmit={onSubmit} className="w-full max-w-sm border border-line-strong bg-panel p-8 flex flex-col gap-4">
+        <form onSubmit={onSubmit} className="w-full max-w-sm border border-line-strong bg-panel p-4 md:p-8 flex flex-col gap-4">
           <div className="flex justify-between items-baseline">
             <span className="font-black text-lg">CKD</span>
             <span className="kicker">{kicker}</span>
@@ -197,6 +201,15 @@ function Challenge({ onDone }) {
     onDone()
   }
 
+  // Swaps this password session for a passkey session, which counts as fully verified.
+  async function passkey() {
+    setBusy(true)
+    setErr('')
+    const { error } = await supabase.auth.signInWithPasskey()
+    setBusy(false)
+    if (error && !cancelled(error)) setErr('That passkey didn’t work. Use the code from your app.')
+  }
+
   async function submit(e) {
     e.preventDefault()
     setBusy(true)
@@ -219,21 +232,26 @@ function Challenge({ onDone }) {
 
   return (
     <Gate kicker="2FA" title="Verify it’s you" onSubmit={submit}>
+      {PASSKEYS && (
+        <button type="button" onClick={passkey} disabled={busy} className={`${BTN_PRIMARY} min-h-12`}>
+          Use passkey
+        </button>
+      )}
       {keys.map((f) => (
         <button key={f.id} type="button" onClick={() => touch(f)} disabled={busy} className={`${BTN_PRIMARY} min-h-12`}>
           Use {f.friendly_name || 'Touch ID / security key'}
         </button>
       ))}
-      {keys.length > 0 && (
+      {(PASSKEYS || keys.length > 0) && (
         <div className="flex items-center gap-3 font-mono text-[11px] text-fg-5" aria-hidden="true">
           <span className="flex-1 h-px bg-line" />
           OR ENTER THE CODE
           <span className="flex-1 h-px bg-line" />
         </div>
       )}
-      <CodeInput value={code} onChange={setCode} autoFocus={!keys.length} />
+      <CodeInput value={code} onChange={setCode} autoFocus={!PASSKEYS && !keys.length} />
       {err && <p role="alert" className="m-0 font-mono text-xs text-red">{err}</p>}
-      <button className={`${keys.length ? BTN_GHOST : BTN_PRIMARY} min-h-12`} disabled={busy || code.length !== 6}>{busy ? 'Checking…' : 'Verify code'}</button>
+      <button className={`${PASSKEYS || keys.length ? BTN_GHOST : BTN_PRIMARY} min-h-12`} disabled={busy || code.length !== 6}>{busy ? 'Checking…' : 'Verify code'}</button>
       <button type="button" onClick={() => supabase.auth.signOut()} className={`${BTN_GHOST} min-h-11`}>Sign out</button>
     </Gate>
   )
@@ -243,7 +261,7 @@ function Challenge({ onDone }) {
 function Desk({ session, aal, refreshAal }) {
   const [route, setRoute] = useState({ view: 'overview' })
   const go = (view, id) => setRoute({ view, id, at: Date.now() })
-  const secured = aal.currentLevel === 'aal2'
+  const secured = verified(session, aal)
 
   // Sign out after 10 idle minutes.
   useEffect(() => {
@@ -278,23 +296,25 @@ function Desk({ session, aal, refreshAal }) {
 
   return (
     <Shell>
-      <div className="min-h-screen flex flex-wrap text-sm">
-        <aside className="flex-[1_1_220px] max-w-[248px] border-r border-line px-3.5 py-[22px] flex flex-col gap-0.5 md:sticky md:top-0 md:h-screen">
-          <div className="px-2.5 pb-[22px] flex justify-between items-baseline">
+      <div className="min-h-screen flex flex-col md:flex-row text-sm">
+        {/* Phone: a top bar with a scrolling row of tabs. Desktop: the sidebar. */}
+        <aside className="w-full md:w-[248px] md:shrink-0 border-b md:border-b-0 md:border-r border-line px-3.5 pt-3 md:py-[22px] flex flex-col gap-0.5 md:sticky md:top-0 md:h-screen">
+          <div className="px-2.5 pb-2 md:pb-[22px] flex justify-between items-center md:items-baseline">
             <span className="font-black text-lg">CKD</span>
-            <span className="kicker">DESK</span>
+            <span className="kicker hidden md:inline">DESK</span>
+            <button type="button" onClick={() => supabase.auth.signOut()} className={`${BTN_GHOST} md:hidden min-h-9 font-mono text-[11px] tracking-[0.08em]`}>SIGN OUT</button>
           </div>
-          <nav aria-label="Desk" className="flex flex-col gap-0.5">
+          <nav aria-label="Desk" className="flex md:flex-col gap-0.5 overflow-x-auto -mx-3.5 px-3.5 md:mx-0 md:px-0">
             {NAV.map(([k, text], n) =>
               k === 'h' ? (
-                <div key={n} className="px-2.5 pt-[18px] pb-1.5 font-mono text-[11px] tracking-[0.14em] text-fg-5">{text}</div>
+                <div key={n} className="hidden md:block px-2.5 pt-[18px] pb-1.5 font-mono text-[11px] tracking-[0.14em] text-fg-5">{text}</div>
               ) : (
                 <button
                   key={k}
                   type="button"
                   onClick={() => go(k)}
                   aria-current={route.view === k ? 'page' : undefined}
-                  className={`min-h-10 flex justify-between items-center px-2.5 border-0 border-l-[3px] text-[15px] font-semibold text-left cursor-pointer ${route.view === k ? 'bg-[#141414] text-white border-red' : 'bg-transparent text-fg-3 border-transparent hover:bg-[#141414]'}`}
+                  className={`shrink-0 whitespace-nowrap min-h-11 md:min-h-10 flex justify-between items-center gap-2 px-2.5 border-0 border-b-[3px] md:border-b-0 md:border-l-[3px] text-[15px] font-semibold text-left cursor-pointer ${route.view === k ? 'bg-[#141414] text-white border-red' : 'bg-transparent text-fg-3 border-transparent hover:bg-[#141414]'}`}
                 >
                   {text}
                   {k === 'security' && !secured && <span className="font-mono text-[11px] text-red">OFF</span>}
@@ -302,22 +322,22 @@ function Desk({ session, aal, refreshAal }) {
               )
             )}
           </nav>
-          <div className="mt-auto pt-[18px] px-2.5 border-t border-line font-mono text-[11px] leading-[1.9] text-fg-4">
+          <div className="hidden md:block mt-auto pt-[18px] px-2.5 border-t border-line font-mono text-[11px] leading-[1.9] text-fg-4">
             <div className="truncate">{session.user.email}</div>
             <div>2FA · <span className={secured ? 'text-white' : 'text-red'}>{secured ? 'verified' : 'off'}</span> · 10 min idle</div>
             <button type="button" onClick={() => supabase.auth.signOut()} className={`${BTN_GHOST} mt-2.5 w-full font-mono text-[11px] tracking-[0.08em]`}>SIGN OUT</button>
           </div>
         </aside>
 
-        <div className="flex-[999_1_720px] min-w-0">
-          <div className="flex flex-wrap gap-3 justify-between items-center px-8 py-3.5 border-b border-line">
+        <div className="flex-1 min-w-0">
+          <div className="flex flex-wrap gap-3 justify-between items-center px-4 md:px-8 py-3.5 border-b border-line">
             <div className="font-mono text-xs text-fg-4 tracking-[0.08em]">
               DESK / <span className="text-white">{label.toUpperCase()}</span>
             </div>
             <a href="/" target="_blank" rel="noreferrer" className={`${BTN_GHOST} inline-flex items-center font-mono text-xs`}>VIEW SITE ↗</a>
           </div>
           {!secured && route.view !== 'security' && (
-            <div className="px-8 py-3 bg-red text-black flex flex-wrap justify-between items-center gap-3 font-semibold">
+            <div className="px-4 md:px-8 py-3 bg-red text-black flex flex-wrap justify-between items-center gap-3 font-semibold">
               Two-factor sign-in is off. Anyone with your password can edit the site.
               <button type="button" onClick={() => go('security')} className="min-h-9 px-3 bg-black text-white border-0 font-bold cursor-pointer">Set up 2FA →</button>
             </div>
@@ -356,8 +376,8 @@ function Overview({ go, name }) {
     })
   }, [])
 
-  if (err) return <p className="p-8 font-mono text-xs text-red">{err}</p>
-  if (!data) return <p className="p-8 font-mono text-xs text-fg-5">Loading…</p>
+  if (err) return <p className="p-4 md:p-8 font-mono text-xs text-red">{err}</p>
+  if (!data) return <p className="p-4 md:p-8 font-mono text-xs text-fg-5">Loading…</p>
 
   const todo = []
   const add = (rows, view, label) =>
@@ -383,9 +403,9 @@ function Overview({ go, name }) {
   ]
 
   return (
-    <div className="px-8 pt-9 pb-12 flex flex-col gap-8">
+    <div className="px-4 md:px-8 pt-9 pb-12 flex flex-col gap-8">
       <div className="flex flex-wrap justify-between items-end gap-4">
-        <h1 className="m-0 display text-[52px] leading-[0.9] tracking-[-0.045em]">
+        <h1 className="m-0 display text-[clamp(36px,9vw,52px)] leading-[0.9] tracking-[-0.045em]">
           Good {hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'},
           <br />
           {name.split('@')[0].split(/[._]/)[0].replace(/^\w/, (c) => c.toUpperCase())}.
@@ -396,11 +416,11 @@ function Overview({ go, name }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-px bg-line border border-line">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(160px,100%),1fr))] gap-px bg-line border border-line">
         {tiles.map(([k, n, sub, alert]) => (
-          <div key={k} className="bg-black p-5">
+          <div key={k} className="bg-black p-5 min-w-0">
             <div className="font-mono text-[11px] tracking-[0.12em] text-fg-4">{k}</div>
-            <div className={`text-[44px] font-black tracking-[-0.03em] mt-1.5 ${alert && n ? 'text-red' : ''}`}>{n}</div>
+            <div className={`text-[44px] leading-none font-black tracking-[-0.03em] mt-3 mb-2 ${alert && n ? 'text-red' : ''}`}>{n}</div>
             <div className="text-fg-4">{sub}</div>
           </div>
         ))}
@@ -468,7 +488,7 @@ function Security({ session, aal, refreshAal }) {
     refreshAal()
   }
 
-  const secured = aal.currentLevel === 'aal2'
+  const secured = verified(session, aal)
   const row = (k, v) => (
     <div className="flex flex-wrap gap-x-6 gap-y-1 py-3 border-b border-line-soft">
       <span className={`${LABEL} flex-[0_0_180px]`}>{k}</span>
@@ -477,13 +497,13 @@ function Security({ session, aal, refreshAal }) {
   )
 
   return (
-    <div className="px-8 py-9 flex flex-col gap-10 max-w-[860px]">
+    <div className="px-4 md:px-8 py-9 flex flex-col gap-10 max-w-[860px]">
       <section>
         <h2 className="m-0 mb-4 display text-[32px] tracking-[-0.03em]">This session</h2>
         {row('Signed in as', session.user.email)}
         {row('Last sign-in', session.user.last_sign_in_at ? new Date(session.user.last_sign_in_at).toLocaleString() : '—')}
         {row('Signed in with', methods(session))}
-        {row('Security level', secured ? '2FA verified (aal2): can save' : <span className="text-red">Not 2FA verified (aal1): read only once v3-mfa.sql is on</span>)}
+        {row('Security level', secured ? (aal.currentLevel === 'aal2' ? '2FA verified (aal2): can save' : 'Passkey: can save') : <span className="text-red">Not 2FA verified (aal1): read only once v3-mfa.sql is on</span>)}
         {row('Idle sign-out', 'After 10 minutes')}
         <button type="button" onClick={() => confirm('Sign out on every device, including this one?') && supabase.auth.signOut({ scope: 'global' })} className={`${BTN_GHOST} mt-5`}>
           Sign out everywhere
@@ -573,7 +593,7 @@ function AuditLog() {
   }, [])
 
   return (
-    <div className="px-8 py-9 flex flex-col gap-6">
+    <div className="px-4 md:px-8 py-9 flex flex-col gap-6">
       <div>
         <h2 className="m-0 display text-[32px] tracking-[-0.03em]">Security log</h2>
         <p className="mt-2 mb-0 text-fg-4">
@@ -599,7 +619,7 @@ function AuditLog() {
                   </span>
                   <span className="font-mono text-[11px] text-fg-4">
                     {r.actor_email || 'SQL Editor / system'}
-                    {r.actor_email && (r.aal === 'aal2' ? ' · 2FA' : <span className="text-red"> · password only</span>)}
+                    {r.actor_email && (r.aal === 'aal2' ? ' · 2FA' : r.aal === 'passkey' ? ' · passkey' : <span className="text-red"> · password only</span>)}
                   </span>
                 </summary>
                 <dl className="m-0 mb-3 p-4 bg-well border border-line font-mono text-xs grid gap-3">
@@ -664,8 +684,8 @@ function Passkeys() {
       ) : (
         <>
           <p className="m-0 mb-4 text-fg-3 leading-relaxed">
-            Replaces your <em>password</em>: sign in with Touch ID, Face ID or your phone. Supabase counts it as one factor, so you’ll still
-            confirm with your second factor (above) before you can save.
+            Sign in with Touch ID, Face ID or your phone: no password, no code. A passkey is your device plus your fingerprint or face,
+            so it counts as two factors on its own. After a password, you can also use it in place of the 6-digit code.
           </p>
           {!list ? (
             <p className="font-mono text-xs text-fg-5">Loading…</p>
