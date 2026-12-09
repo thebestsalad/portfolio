@@ -19,12 +19,11 @@ export default function Home() {
   }, [])
 
   const [first, ...rest] = profile.name.split(' ')
-  const latest = cases.find((c) => c.featured) || cases[0]
 
   return (
     <>
       <Ticker label="LATEST" items={home.ticker} />
-      <Hero first={first} rest={rest.join(' ')} media={home.hero_media_url} words={home.hero_words} latest={latest} cases={cases} />
+      <Hero first={first} rest={rest.join(' ')} media={home.hero_media_url} words={home.hero_words} cases={cases} />
 
       {home.intro && (
         <section className="px-8 py-[104px] max-w-[1200px] mx-auto">
@@ -54,38 +53,26 @@ export default function Home() {
   )
 }
 
-function Hero({ first, rest, media, words = [], latest, cases }) {
+function Hero({ first, rest, media, words = [], cases }) {
   return (
     <section className="px-8 pt-6">
-      <div className="ph relative min-h-[600px] flex flex-col justify-between gap-10 p-5 md:p-10 box-border overflow-hidden">
+      <div className="ph relative min-h-[600px] flex flex-col justify-end p-5 md:p-10 box-border overflow-hidden">
         {media && <Media src={media} className="absolute inset-0 w-full h-full" />}
-        {/* The terminal sits in the hero's top half; name and latest case keep the bottom. */}
-        <div className="relative flex justify-end">
+        <div className="relative flex flex-wrap gap-10 items-end justify-between">
+          <h1 className="m-0 display text-hero">
+            {first}
+            <br />
+            {rest}
+          </h1>
           <Terminal cases={cases} />
         </div>
-        <div className="relative">
-          <div className="flex flex-wrap gap-10 items-end justify-between">
-            <h1 className="m-0 display text-hero">
-              {first}
-              <br />
-              {rest}
-            </h1>
-            {latest && (
-              <Link to={`/cases/${latest.slug}`} className="story flex-[0_1_340px] bg-black border border-line-strong p-5 flex flex-col gap-2.5">
-                <span className={`${mono} text-[11px] tracking-[0.14em] text-red`}>LATEST CASE FILE</span>
-                <h3 className="m-0 font-serif text-[26px] leading-[1.12] font-medium">{latest.title}</h3>
-                <span className="text-sm text-fg-3 leading-[1.45]">{latest.summary}</span>
-              </Link>
-            )}
+        {words.length > 0 && (
+          <div className="relative flex flex-wrap gap-x-6 gap-y-2 md:gap-12 mt-8 text-xl font-medium">
+            {words.map((w) => (
+              <span key={w}>{w}</span>
+            ))}
           </div>
-          {words.length > 0 && (
-            <div className="flex flex-wrap gap-12 mt-8 text-xl font-medium">
-              {words.map((w) => (
-                <span key={w}>{w}</span>
-              ))}
-            </div>
-          )}
-        </div>
+        )}
       </div>
     </section>
   )
