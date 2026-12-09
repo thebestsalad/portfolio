@@ -121,9 +121,11 @@ function CaseBrowser({ cases }) {
             <div className="absolute top-[18px] left-[22px] right-[22px] h-20 bg-sheet" />
             <div className="relative bg-panel rounded-[0_6px_6px_6px] p-7 flex flex-col gap-[18px] shadow-[inset_0_0_0_1px_#333]">
               <div className="flex flex-wrap gap-5 items-start">
-                <div className="flex-[1_1_220px] aspect-[4/3] bg-white p-2 shadow-[0_6px_14px_rgba(0,0,0,.25)]">
-                  <Media src={sel.cover_url} alt="" label={`[ ${sel.title} ]`} className="w-full h-full text-[11px]" />
-                </div>
+                {sel.cover_url && (
+                  <div className="flex-[1_1_220px] aspect-[4/3] bg-white p-2 shadow-[0_6px_14px_rgba(0,0,0,.25)]">
+                    <Media src={sel.cover_url} alt="" className={`w-full h-full ${sel.cover_url.includes('/cases/pdf-cover-') ? 'object-top' : ''}`} />
+                  </div>
+                )}
                 <div className={`flex-[1_1_240px] bg-white text-black px-[18px] py-4 ${mono} text-sm leading-[1.7]`}>
                   <div>CASE NO. <b>{sel.case_no}</b></div>
                   <div>TYPE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b style={{ color: sel.type === 'RED' ? '#C4261D' : undefined }}>{sel.type}</b></div>

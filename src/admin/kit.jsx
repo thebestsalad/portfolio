@@ -263,7 +263,14 @@ export function TableEditor({ table, title, schema, order = 'created_at', ascend
   }
 
   const save = async () => {
-    const { id, created_at: _c, updated_at: _u, ...payload } = prepare(sel)
+    setMsg('Saving…')
+    let prepared
+    try {
+      prepared = await prepare(sel) // may do work first, e.g. make a cover image
+    } catch (e) {
+      return setMsg(e.message)
+    }
+    const { id, created_at: _c, updated_at: _u, ...payload } = prepared
     const res = id
       ? await supabase.from(table).update(payload).eq('id', id).select().single()
       : await supabase.from(table).insert(payload).select().single()
@@ -296,7 +303,7 @@ export function TableEditor({ table, title, schema, order = 'created_at', ascend
       let next = rows
       for (const r of fresh) {
         const base = typeof blank === 'function' ? blank(next) : { ...blank }
-        const row = prepare({ ...base, ...r, [matchKeys[0]]: r[matchKeys[0]] || base[matchKeys[0]] })
+        const row = await prepare({ ...base, ...r, [matchKeys[0]]: r[matchKeys[0]] || base[matchKeys[0]] })
         const res = await supabase.from(table).insert(row).select().single()
         if (res.error) {
           setMsg(`Stopped at “${row.title}”: ${friendly(res.error)}`)

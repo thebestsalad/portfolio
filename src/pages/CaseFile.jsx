@@ -102,14 +102,7 @@ function Dossier({ c, hasSteps, hasFindings }) {
 
           {/* Clipped evidence + an evidence tag for the contents */}
           <div className="flex-[1_1_300px] max-w-[440px] flex flex-col gap-9 pt-2">
-            <figure className="relative m-0 bg-white px-2.5 pt-2.5 pb-[38px] rotate-[1.5deg] shadow-[0_14px_30px_rgba(0,0,0,.5)]">
-              <div className="absolute -top-4 left-7 w-[18px] h-[48px] border-[3px] border-[#8A8F98] rounded-[9px]" aria-hidden="true" />
-              <Media src={c.cover_url} alt={`Exhibit A: ${c.title}`} label="[ EXHIBIT A ]" className="aspect-[4/3] w-full text-[11px]" />
-              <figcaption className="absolute bottom-2.5 left-3 right-3 flex justify-between font-mono text-[12px] text-black">
-                <span>EXHIBIT A</span>
-                <span>{c.case_no}</span>
-              </figcaption>
-            </figure>
+            {c.cover_url && <Exhibit c={c} />}
             {contents.length > 0 && (
               <nav aria-label="Contents" className="relative -rotate-1 bg-sheet text-black pl-12 pr-5 py-4 font-mono text-[13px] leading-[1.9] [clip-path:polygon(18px_0,100%_0,100%_100%,18px_100%,0_calc(100%-18px),0_18px)]">
                 <span className="absolute left-5 top-5 w-3 h-3 rounded-full bg-black" aria-hidden="true" />
@@ -129,6 +122,28 @@ function Dossier({ c, hasSteps, hasFindings }) {
         </div>
       </div>
     </section>
+  )
+}
+
+// Exhibit A: the cover image, clipped to the file. A cover made from the report PDF opens the PDF.
+function Exhibit({ c }) {
+  const fromPdf = c.report_url && c.cover_url.includes('/cases/pdf-cover-')
+  const figure = (
+    <figure className="relative m-0 bg-white px-2.5 pt-2.5 pb-[38px] rotate-[1.5deg] shadow-[0_14px_30px_rgba(0,0,0,.5)] transition-transform duration-300 group-hover:rotate-0">
+      <div className="absolute -top-4 left-7 w-[18px] h-[48px] border-[3px] border-[#8A8F98] rounded-[9px]" aria-hidden="true" />
+      <Media src={c.cover_url} alt={`Exhibit A: ${c.title}`} className={`w-full ${fromPdf ? 'aspect-[3/4] object-top' : 'aspect-[4/3]'}`} />
+      <figcaption className="absolute bottom-2.5 left-3 right-3 flex justify-between font-mono text-[12px] text-black">
+        <span>EXHIBIT A{fromPdf && ' · REPORT'}</span>
+        <span>{fromPdf ? 'OPEN PDF ↗' : c.case_no}</span>
+      </figcaption>
+    </figure>
+  )
+  return fromPdf ? (
+    <a href={c.report_url} target="_blank" rel="noreferrer" className="group block" aria-label={`Open the full report for ${c.title} (PDF)`}>
+      {figure}
+    </a>
+  ) : (
+    figure
   )
 }
 

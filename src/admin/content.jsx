@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { TAG_COLORS } from '../lib/data'
+import { pdfFirstPage } from '../lib/pdf'
 import { SettingsEditor, SubTabs, TableEditor, UploadButton, BTN_GHOST, IMAGE_TYPES, LABEL } from './kit'
 
 // Old profiles kept fixed `socials` (github, linkedin, htb); turn them into named links once.
@@ -39,7 +40,7 @@ const CASE_SCHEMA = [
   { key: 'featured', label: 'Latest case file on Home', type: 'bool' },
   { key: 'summary', label: 'Summary (cards + report sheet)', type: 'textarea' },
   { key: 'tags', label: 'Extra type tags (TYPE: RED / IOT)', type: 'strings' },
-  { key: 'cover_url', label: 'Exhibit A image', type: 'image', folder: 'cases' },
+  { key: 'cover_url', label: 'Exhibit A image (optional)', type: 'image', folder: 'cases', hint: 'Leave empty to use the report PDF’s first page, or to show no exhibit.' },
   { key: 'report_url', label: 'Full report (PDF)', type: 'file', folder: 'reports', accept: 'application/pdf' },
   {
     key: 'steps',
@@ -127,6 +128,23 @@ function caseFromJson(o) {
   return c
 }
 
+// No cover image but a report PDF? Its first page becomes the cover. The file is named after the PDF
+// (pdf-cover-<hash>), so a new PDF gets a new cover, and an image you upload yourself is never touched.
+const AUTO_COVER = '/cases/pdf-cover-'
+const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36)
+
+async function withCover(r) {
+  const auto = !r.cover_url || r.cover_url.includes(AUTO_COVER)
+  if (!auto) return r
+  if (!r.report_url) return { ...r, cover_url: '' } // the PDF was removed: drop its cover too
+  const path = `cases/pdf-cover-${hash(r.report_url)}.jpg`
+  if (r.cover_url?.includes(path)) return r // already made from this PDF
+  const blob = await pdfFirstPage(r.report_url)
+  const { error } = await supabase.storage.from('media').upload(path, blob, { contentType: 'image/jpeg', upsert: true })
+  if (error) throw new Error(`Couldn’t make a cover from the PDF: ${error.message}`)
+  return { ...r, cover_url: supabase.storage.from('media').getPublicUrl(path).data.publicUrl }
+}
+
 export const CasesView = ({ initialId }) => (
   <TableEditor
     table="labs"
@@ -138,7 +156,7 @@ export const CasesView = ({ initialId }) => (
     rowTitle={(r) => r.title}
     rowMeta={(r) => `${r.case_no || '—'} · ${r.type}`}
     blank={(rows) => ({ case_no: nextCaseNo(rows), title: '', slug: '', type: 'BUILD', status: 'CLOSED', published: false, featured: false, tags: [], steps: [], findings: [] })}
-    prepare={withSlug}
+    prepare={(r) => withCover(withSlug(r))}
     publicPath={(r) => `/cases/${r.slug}`}
     preview={(c) => <FolderPreview c={c} />}
     fromJson={caseFromJson}
@@ -390,7 +408,7 @@ export function SettingsView() {
 }
 
 // ---------------- MEDIA ----------------
-const FOLDERS = ['cases', 'reports', 'dispatches', 'about', 'site']
+const FOLDERS = ['cases', 'reports', 'redacted', 'dispatches', 'about', 'site']
 
 export function MediaView() {
   const [folder, setFolder] = useState('cases')

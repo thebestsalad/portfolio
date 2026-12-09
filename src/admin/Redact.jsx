@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { supabase } from '../lib/supabase'
+import { loadPdfjs } from '../lib/pdf'
 import { BTN_GHOST, BTN_PRIMARY, BTN_RED, INPUT, LABEL } from './kit'
 
 /*
@@ -18,12 +20,6 @@ const PRESETS = [
   ['IPs', '\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b'],
   ['Long numbers', '\\b\\d{8,}\\b']
 ]
-
-async function loadPdfjs() {
-  const pdfjs = await import('pdfjs-dist')
-  pdfjs.GlobalWorkerOptions.workerSrc = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default
-  return pdfjs
-}
 
 const canvasOf = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.round(w), height: Math.round(h), className: 'block w-full h-auto' })
 
@@ -142,6 +138,7 @@ export default function Redact() {
   const [regex, setRegex] = useState(false)
   const [found, setFound] = useState(null) // { [page]: boxes } preview of a search
   const [label, setLabel] = useState('')
+  const [keep, setKeep] = useState(true) // save a copy to Media → redacted
   const [busy, setBusy] = useState('')
   const [err, setErr] = useState('')
   const [done, setDone] = useState(null) // { url, name, report }
@@ -232,8 +229,17 @@ export default function Redact() {
         blob = await toBlob(flatten(pages[0], boxes[0] || [], full.has(0), label.trim()))
         report = { pages: 1, chars: 0, meta: [], ok: true, image: true }
       }
+      const name = `${file.name}-redacted.${file.kind === 'pdf' ? 'pdf' : 'png'}`
+      // A copy goes to Media → redacted, but only once the check has passed.
+      let saved = null
+      if (keep && report.ok) {
+        setBusy('Saving a copy to Media…')
+        const path = `redacted/${Date.now()}-${name.replace(/[^a-zA-Z0-9._-]/g, '_')}`
+        const { error } = await supabase.storage.from('media').upload(path, blob, { contentType: blob.type, upsert: false })
+        saved = error ? { error: error.message } : { url: supabase.storage.from('media').getPublicUrl(path).data.publicUrl }
+      }
       if (done?.url) URL.revokeObjectURL(done.url)
-      setDone({ url: URL.createObjectURL(blob), name: `${file.name}-redacted.${file.kind === 'pdf' ? 'pdf' : 'png'}`, size: blob.size, report })
+      setDone({ url: URL.createObjectURL(blob), name, size: blob.size, report, saved })
     } catch (e) {
       setErr(`Export failed: ${e.message}`)
     } finally {
@@ -364,6 +370,10 @@ export default function Redact() {
                   Clear all
                 </button>
               </div>
+              <label className="flex items-start gap-2 font-mono text-[11px] text-fg-4 leading-relaxed">
+                <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} className="accent-red mt-0.5" />
+                <span>Save a copy to Media → REDACTED (anyone with its link can open it)</span>
+              </label>
               <button type="button" onClick={exportFile} disabled={!!busy} className={`${BTN_PRIMARY} min-h-12`}>
                 Export redacted {file.kind === 'pdf' ? 'PDF' : 'PNG'}
               </button>
@@ -380,6 +390,13 @@ export default function Redact() {
                   <a href={done.url} download={done.name} className={`${BTN_RED} inline-flex items-center justify-center`}>
                     Download {done.name} ({Math.round(done.size / 1024)} KB)
                   </a>
+                  {done.saved?.url && (
+                    <span className="font-mono text-[11px] text-fg-4 break-all">
+                      Saved to Media → REDACTED.{' '}
+                      <a href={done.saved.url} target="_blank" rel="noreferrer" className="underline hover:text-white">Open the copy ↗</a>
+                    </span>
+                  )}
+                  {done.saved?.error && <span className="font-mono text-[11px] text-red">Not saved to Media: {done.saved.error}</span>}
                 </div>
               )}
               <p className="m-0 font-mono text-[11px] text-fg-5 leading-relaxed">
