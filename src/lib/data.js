@@ -119,6 +119,19 @@ const mergeSettings = (base, rows = []) => {
 export const FALLBACK = { labs: [], dispatches: [], matters: [], ...SEED, ...snapshot, settings: mergeSettings(SEED.settings, snapshot.settings) }
 
 // Case-file type colours (dots, labels, filters).
+// A case's Tools field ("Sliver · SSH tunneling") as separate tools, for filters, the board and About.
+export const toolsOf = (c) => (c?.tools || '').split(/\s*[·•,;|]\s*/).map((t) => t.trim()).filter(Boolean)
+export const sameTool = (a, b) => a.toLowerCase() === b.toLowerCase()
+// Every tool across the cases, most used first: [{ tool, count }]
+export function toolIndex(cases) {
+  const seen = new Map()
+  for (const c of cases) for (const t of toolsOf(c)) {
+    const k = t.toLowerCase()
+    seen.set(k, { tool: seen.get(k)?.tool || t, count: (seen.get(k)?.count || 0) + 1 })
+  }
+  return [...seen.values()].sort((a, b) => b.count - a.count || a.tool.localeCompare(b.tool))
+}
+
 export const TAG_COLORS = { RED: '#FF3B30', BLUE: '#5AB0FF', DFIR: '#F5A524', HW: '#B794F6', BUILD: '#3DDC84' }
 
 // ---------------- FETCHERS ----------------

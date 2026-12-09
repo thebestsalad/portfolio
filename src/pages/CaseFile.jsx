@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { getCases, TAG_COLORS } from '../lib/data'
+import { getCases, TAG_COLORS, toolsOf } from '../lib/data'
 import { Footer, Loading, MarkdownLite, Media, SectionHead, Stamp } from '../components/ui'
 import { useTitle } from '../lib/settings'
 import { NotFound } from './Errors'
@@ -55,7 +55,18 @@ function Dossier({ c, hasSteps, hasFindings }) {
   const meta = [
     ['ROLE', c.role],
     ['TARGET', c.target],
-    ['TOOLS', c.tools],
+    [
+      'TOOLS',
+      toolsOf(c).length > 0 && (
+        <span className="flex flex-wrap gap-x-3 gap-y-1">
+          {toolsOf(c).map((t) => (
+            <Link key={t} to={`/cases?tool=${encodeURIComponent(t)}`} className="underline decoration-line-input underline-offset-4 hover:text-red hover:decoration-red" title={`Every case file that used ${t}`}>
+              {t}
+            </Link>
+          ))}
+        </span>
+      )
+    ],
     ['FINDINGS', hasFindings ? `${c.findings.length} · ${[...new Set(c.findings.map((f) => f.severity))].join(', ')}` : '']
   ].filter(([, v]) => v)
   const contents = [

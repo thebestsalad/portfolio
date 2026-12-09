@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
-import { getCertifications, getExperience, clean } from '../lib/data'
+import { Link } from 'react-router-dom'
+import { getCases, getCertifications, getExperience, clean, toolIndex } from '../lib/data'
 import { useSettings, useTitle } from '../lib/settings'
 import { ContactBlock, Media, SectionHead } from '../components/ui'
 
@@ -15,9 +16,11 @@ export default function About() {
   const { profile, about = {} } = useSettings()
   const [exp, setExp] = useState([])
   const [certs, setCerts] = useState([])
+  const [cases, setCases] = useState([])
 
   useEffect(() => {
     getExperience().then(setExp)
+    getCases().then(setCases)
     getCertifications().then(setCerts)
   }, [])
 
@@ -62,6 +65,8 @@ export default function About() {
       />
 
       <Education edu={about.education} />
+
+      <Toolkit tools={toolIndex(cases)} />
 
       {credentials.length > 0 && (
         <section id="credentials" className="px-8 pb-[104px]">
@@ -278,4 +283,32 @@ function toCredentials(certs = [], awards = []) {
   }
   for (const a of awards) out.push({ when: clean(a.dates), title: a.role, issuer: a.org, detail: detail(a) })
   return out
+}
+
+// Tools from the published case files, each linking to the cases that used it: skills with proof.
+function Toolkit({ tools }) {
+  if (!tools.length) return null
+  return (
+    <section id="toolkit" className="px-8 pb-[104px] scroll-mt-4">
+      <SectionHead
+        title="Toolkit"
+        kicker="SKILLS, WITH PROOF"
+        size={SMALL_HEAD}
+        className="mb-8"
+        action={<span className="font-mono text-xs text-fg-4">Each one opens the case files that used it</span>}
+      />
+      <ul className="m-0 p-0 list-none grid grid-cols-[repeat(auto-fill,minmax(min(260px,100%),1fr))] border-t border-l border-line">
+        {tools.map(({ tool, count }) => (
+          <li key={tool} className="border-r border-b border-line">
+            <Link to={`/cases?tool=${encodeURIComponent(tool)}`} className="group h-full min-h-[64px] flex justify-between items-center gap-3 px-5 bg-black hover:bg-white hover:text-black">
+              <span className="text-[17px] font-semibold">{tool}</span>
+              <span className="font-mono text-[11px] text-red group-hover:text-black">
+                {count} case file{count > 1 ? 's' : ''} →
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
 }

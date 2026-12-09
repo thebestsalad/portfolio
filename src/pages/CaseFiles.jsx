@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { getCases, TAG_COLORS } from '../lib/data'
+import { getCases, sameTool, TAG_COLORS, toolIndex, toolsOf } from '../lib/data'
 import { Footer, Stamp } from '../components/ui'
+import EvidenceBoard from '../components/EvidenceBoard'
 import { useTitle } from '../lib/settings'
 
 const TYPES = ['RED', 'BLUE', 'DFIR', 'HW', 'BUILD']
@@ -14,6 +15,7 @@ export default function CaseFiles() {
   const [view, setView] = useState('FOLDERS')
   const [params, setParams] = useSearchParams()
   const filter = params.get('type') || 'ALL'
+  const tool = params.get('tool') || ''
 
   useEffect(() => {
     getCases().then(setCases)
@@ -21,8 +23,14 @@ export default function CaseFiles() {
 
   const list = cases || []
   const types = TYPES.filter((t) => list.some((c) => c.type === t)) // only offer filters that match something
-  const shown = list.filter((c) => filter === 'ALL' || c.type === filter)
-  const pick = (t) => setParams(t === 'ALL' ? {} : { type: t }, { replace: true })
+  const tools = toolIndex(list)
+  const shown = list.filter((c) => (filter === 'ALL' || c.type === filter) && (!tool || toolsOf(c).some((t) => sameTool(t, tool))))
+  const set = (k, v) => {
+    const next = new URLSearchParams(params)
+    v ? next.set(k, v) : next.delete(k)
+    setParams(next, { replace: true })
+  }
+  const pickTool = (t) => set('tool', tool && sameTool(t, tool) ? '' : t)
 
   return (
     <>
@@ -42,34 +50,46 @@ export default function CaseFiles() {
       </section>
 
       {list.length > 0 && (
-        <div className="sticky top-0 z-[3] bg-black border-y border-line px-8 py-3 flex flex-wrap justify-between gap-3 items-center font-mono text-xs">
-          <div className="flex flex-wrap gap-1.5 tracking-[0.08em]" role="group" aria-label="Filter by type">
-            {['ALL', ...types].map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => pick(t)}
-                aria-pressed={t === filter}
-                className={`min-h-10 px-3.5 border border-line-input inline-flex items-center gap-2 cursor-pointer ${toggle(t === filter)}`}
-              >
-                <span className="w-2 h-2" style={{ background: TAG_COLORS[t] || '#FFFFFF' }} aria-hidden="true" />
-                {t}
-              </button>
-            ))}
+        <div className="sticky top-0 z-[5] bg-black border-y border-line px-8 py-3 flex flex-col gap-2.5 font-mono text-xs">
+          <div className="flex flex-wrap justify-between gap-3 items-center">
+            <div className="flex flex-wrap gap-1.5 tracking-[0.08em]" role="group" aria-label="Filter by type">
+              {['ALL', ...types].map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => set('type', t === 'ALL' ? '' : t)}
+                  aria-pressed={t === filter}
+                  className={`min-h-10 px-3.5 border border-line-input inline-flex items-center gap-2 cursor-pointer ${toggle(t === filter)}`}
+                >
+                  <span className="w-2 h-2" style={{ background: TAG_COLORS[t] || '#FFFFFF' }} aria-hidden="true" />
+                  {t}
+                </button>
+              ))}
+            </div>
+            <div className="flex gap-1.5" role="group" aria-label="View">
+              {['FOLDERS', 'LIST', 'BOARD'].map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => setView(v)}
+                  aria-pressed={v === view}
+                  className={`min-h-10 px-3.5 border border-line-input cursor-pointer ${toggle(v === view)}`}
+                >
+                  {v}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="flex gap-1.5" role="group" aria-label="View">
-            {['FOLDERS', 'LIST'].map((v) => (
-              <button
-                key={v}
-                type="button"
-                onClick={() => setView(v)}
-                aria-pressed={v === view}
-                className={`min-h-10 px-3.5 border border-line-input cursor-pointer ${toggle(v === view)}`}
-              >
-                {v}
-              </button>
-            ))}
-          </div>
+          {tools.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by tool">
+              <span className="mr-1.5 tracking-[0.12em] text-fg-5">TOOL</span>
+              {tools.map(({ tool: t, count }) => (
+                <ToolChip key={t} on={!!tool && sameTool(t, tool)} onClick={() => pickTool(t)}>
+                  {t} <span className="opacity-60">{count}</span>
+                </ToolChip>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -78,39 +98,61 @@ export default function CaseFiles() {
           <p className="m-0 font-serif italic text-xl text-fg-4">The cabinet is empty for now. Files are being written up.</p>
         </section>
       )}
+      {list.length > 0 && shown.length === 0 && (
+        <section className="mx-8 my-10 pb-16">
+          <p className="m-0 font-serif italic text-xl text-fg-4">No case file matches both filters.</p>
+        </section>
+      )}
 
-      {view === 'FOLDERS' ? (
+      {view === 'FOLDERS' && (
         <section className="px-8 pt-14 pb-10 grid grid-cols-[repeat(auto-fill,minmax(min(380px,100%),1fr))] gap-x-8 gap-y-14">
           {shown.map((c, n) => (
             <Folder key={c.id} c={c} tab={TAB_LEFT[n % 3]} />
           ))}
         </section>
-      ) : (
+      )}
+      {view === 'LIST' && (
         <section className="m-8 border-t border-line">
           {shown.map((c) => (
-            <Link
-              key={c.id}
-              to={`/cases/${c.slug}`}
-              className="flex flex-wrap items-center gap-x-8 gap-y-3 px-2 py-5 border-b border-line hover:bg-[#0F0F0F]"
-            >
+            <div key={c.id} className="flex flex-wrap items-center gap-x-8 gap-y-3 px-2 py-5 border-b border-line hover:bg-[#0F0F0F]">
               <span className="flex-[0_0_72px] font-mono font-bold text-sm">{c.case_no}</span>
-              <span className="flex-[3_1_340px] display text-[26px] leading-none tracking-[-0.03em]">{c.title}</span>
-              <span className="flex-[2_1_200px] font-mono text-xs text-fg-4">{c.tools}</span>
+              <Link to={`/cases/${c.slug}`} className="story flex-[3_1_340px]">
+                <h3 className="m-0 display text-[26px] leading-none tracking-[-0.03em]">{c.title}</h3>
+              </Link>
+              <span className="flex-[2_1_220px] flex flex-wrap gap-1.5">
+                {toolsOf(c).map((t) => (
+                  <ToolChip key={t} on={!!tool && sameTool(t, tool)} onClick={() => pickTool(t)}>
+                    {t}
+                  </ToolChip>
+                ))}
+              </span>
               <span className="flex-[0_0_80px] font-mono text-[11px] tracking-[0.1em]" style={{ color: TAG_COLORS[c.type] }}>
                 ■ {c.type}
               </span>
               <span className={`flex-[0_0_110px] font-mono font-bold text-xs tracking-[0.1em] ${c.status === 'CLOSED' ? 'text-red' : 'text-white'}`}>
                 {c.status}
               </span>
-            </Link>
+            </div>
           ))}
         </section>
       )}
+      {view === 'BOARD' && shown.length > 0 && <EvidenceBoard cases={shown} />}
 
       <Footer />
     </>
   )
 }
+
+const ToolChip = ({ on, onClick, children }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    aria-pressed={on}
+    className={`min-h-9 px-2.5 border font-mono text-[11px] cursor-pointer ${on ? 'bg-red text-black border-red' : 'bg-transparent text-white border-line-input hover:border-red hover:text-red'}`}
+  >
+    {children}
+  </button>
+)
 
 // A manila-style folder: tab, a sheet that slides up on hover, and the cover.
 function Folder({ c, tab }) {

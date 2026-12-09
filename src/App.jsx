@@ -9,6 +9,7 @@ import CaseFile from './pages/CaseFile'
 import Docket from './pages/Docket'
 import About from './pages/About'
 import Privacy from './pages/Privacy'
+import Flag from './pages/Flag'
 import { ErrorBoundary, NotFound } from './pages/Errors'
 import { DispatchList, Dispatch } from './pages/Dispatches'
 
@@ -64,6 +65,7 @@ export default function App() {
               <Route path="/docket" element={<Docket />} />
               <Route path="/about" element={<About />} />
               <Route path="/privacy" element={<Privacy />} />
+              <Route path="/flag" element={<Flag />} />
               <Route path={ADMIN_PATH} element={<Admin />} />
               {/* Old v2 links */}
               <Route path="/labs/*" element={<Navigate to="/cases" replace />} />
