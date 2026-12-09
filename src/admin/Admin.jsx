@@ -132,7 +132,7 @@ function Login() {
     setErr('')
     const { error } = await supabase.auth.signInWithPasskey()
     setBusy(false)
-    if (error && !cancelled(error)) setErr('Authentication failed.')
+    if (error && !cancelled(error)) setErr(`Passkey sign-in failed: ${error.message}`)
   }
 
   return (
@@ -187,9 +187,12 @@ function Challenge({ onDone }) {
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const [keys, setKeys] = useState([]) // WebAuthn 2FA factors (Touch ID, security keys)
+  const [passkeys, setPasskeys] = useState(0) // passkeys registered for sign-in (a different thing)
 
   useEffect(() => {
-    if (PASSKEYS) supabase.auth.mfa.listFactors().then(({ data }) => setKeys(data?.webauthn || []))
+    if (!PASSKEYS) return
+    supabase.auth.mfa.listFactors().then(({ data }) => setKeys(data?.webauthn || []))
+    supabase.auth.passkey.list().then(({ data }) => setPasskeys(data?.length || 0))
   }, [])
 
   async function touch(f) {
@@ -197,7 +200,7 @@ function Challenge({ onDone }) {
     setErr('')
     const { error } = await supabase.auth.mfa.webauthn.authenticate({ factorId: f.id, webauthn: RP() })
     setBusy(false)
-    if (error) return cancelled(error) ? null : setErr('That didn’t work. Try again, or use the code from your app.')
+    if (error) return cancelled(error) ? null : setErr(`That didn’t work (${error.message}). Try again, or use the code from your app.`)
     onDone()
   }
 
@@ -207,7 +210,7 @@ function Challenge({ onDone }) {
     setErr('')
     const { error } = await supabase.auth.signInWithPasskey()
     setBusy(false)
-    if (error && !cancelled(error)) setErr('That passkey didn’t work. Use the code from your app.')
+    if (error && !cancelled(error)) setErr(`Passkey didn’t work (${error.message}). Use the code from your app.`)
   }
 
   async function submit(e) {
@@ -232,7 +235,7 @@ function Challenge({ onDone }) {
 
   return (
     <Gate kicker="2FA" title="Verify it’s you" onSubmit={submit}>
-      {PASSKEYS && (
+      {passkeys > 0 && (
         <button type="button" onClick={passkey} disabled={busy} className={`${BTN_PRIMARY} min-h-12`}>
           Use passkey
         </button>
@@ -242,16 +245,16 @@ function Challenge({ onDone }) {
           Use {f.friendly_name || 'Touch ID / security key'}
         </button>
       ))}
-      {(PASSKEYS || keys.length > 0) && (
+      {(passkeys > 0 || keys.length > 0) && (
         <div className="flex items-center gap-3 font-mono text-[11px] text-fg-5" aria-hidden="true">
           <span className="flex-1 h-px bg-line" />
           OR ENTER THE CODE
           <span className="flex-1 h-px bg-line" />
         </div>
       )}
-      <CodeInput value={code} onChange={setCode} autoFocus={!PASSKEYS && !keys.length} />
+      <CodeInput value={code} onChange={setCode} autoFocus={!passkeys && !keys.length} />
       {err && <p role="alert" className="m-0 font-mono text-xs text-red">{err}</p>}
-      <button className={`${PASSKEYS || keys.length ? BTN_GHOST : BTN_PRIMARY} min-h-12`} disabled={busy || code.length !== 6}>{busy ? 'Checking…' : 'Verify code'}</button>
+      <button className={`${passkeys || keys.length ? BTN_GHOST : BTN_PRIMARY} min-h-12`} disabled={busy || code.length !== 6}>{busy ? 'Checking…' : 'Verify code'}</button>
       <button type="button" onClick={() => supabase.auth.signOut()} className={`${BTN_GHOST} min-h-11`}>Sign out</button>
     </Gate>
   )
