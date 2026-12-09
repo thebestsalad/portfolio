@@ -54,25 +54,41 @@ export default function Home() {
 }
 
 function Hero({ first, rest, media, words = [], cases }) {
+  const { profile } = useSettings()
   return (
-    <section className="px-8 pt-6">
-      <div className="ph relative min-h-[600px] flex flex-col justify-end p-5 md:p-10 box-border overflow-hidden">
+    <section className="px-5 md:px-8 pt-6">
+      {/* With a photo it fills the box; without one the box is an evidence board (dot grid), not a placeholder. */}
+      <div
+        className={`relative min-h-[600px] flex flex-col justify-between gap-12 p-5 md:p-10 box-border overflow-hidden border border-line ${
+          media ? '' : 'bg-[#070707] [background-image:radial-gradient(#222_1px,transparent_1px)] [background-size:24px_24px]'
+        }`}
+      >
         {media && <Media src={media} className="absolute inset-0 w-full h-full" />}
-        <div className="relative flex flex-wrap gap-10 items-end justify-between">
-          <h1 className="m-0 display text-hero">
-            {first}
-            <br />
-            {rest}
-          </h1>
-          <Terminal cases={cases} />
+        <div className="relative flex flex-wrap justify-between gap-x-8 gap-y-2 font-mono text-[11px] tracking-[0.14em] text-fg-4 border-b border-line pb-4">
+          <span>
+            <span className="text-red">●</span> FILE · {profile.name.toUpperCase()}
+          </span>
+          <span>{[profile.headline, profile.location].filter(Boolean).join(' · ').toUpperCase()}</span>
         </div>
-        {words.length > 0 && (
-          <div className="relative flex flex-wrap gap-x-6 gap-y-2 md:gap-12 mt-8 text-xl font-medium">
-            {words.map((w) => (
-              <span key={w}>{w}</span>
-            ))}
+        <div className="relative">
+          <div className="flex flex-wrap gap-10 items-end justify-between">
+            <h1 className="m-0 display text-hero">
+              {first}
+              <br />
+              {rest}
+            </h1>
+            <Terminal cases={cases} />
           </div>
-        )}
+          {words.length > 0 && (
+            <div className="flex flex-wrap gap-x-6 gap-y-2 md:gap-12 mt-8 text-xl font-medium">
+              {words.map((w, i) => (
+                <span key={w} className={i === words.length - 1 ? 'text-red' : ''}>
+                  {w}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </section>
   )

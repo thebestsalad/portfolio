@@ -15,11 +15,14 @@ export default function Terminal({ cases = [] }) {
   const { profile } = useSettings()
   const go = useNavigate()
   const [cmd, setCmd] = useState('')
-  const [lines, setLines] = useState([
+  // The opening lines follow the profile as it loads; null until the visitor runs something.
+  const intro = [
     { k: 'cmd', t: 'whoami' },
     { k: 'out', t: `${profile.name.toLowerCase()} · ${(profile.headline || 'cybersecurity & digital forensics').toLowerCase()}` },
     { k: 'dim', t: 'type a command or tap one below · try: help' }
-  ])
+  ]
+  const [shown, setLines] = useState(null)
+  const lines = shown ?? intro
   const screen = useRef(null)
 
   useEffect(() => {
@@ -81,7 +84,7 @@ export default function Terminal({ cases = [] }) {
   }
 
   function print(c, out, kind = 'out') {
-    setLines((l) => [...l, { k: 'cmd', t: c }, ...out.filter(Boolean).map((t) => ({ k: kind, t }))].slice(-KEEP))
+    setLines((l) => [...(l ?? intro), { k: 'cmd', t: c }, ...out.filter(Boolean).map((t) => ({ k: kind, t }))].slice(-KEEP))
   }
 
   function run(raw) {
