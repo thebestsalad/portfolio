@@ -1,38 +1,150 @@
-import React from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { useSettings } from '../lib/settings'
 
-// ---------------- HEADER ----------------
+// ---------------- HEADER + MENU ----------------
+// A home button and a burger that opens a full-screen, numbered index of the site.
 const NAV = [
-  { to: '/cases', label: 'Case Files' },
-  { to: '/dispatches', label: 'Dispatches' },
-  { to: '/docket', label: 'The Docket' },
-  { to: '/about', label: 'About' },
-  { to: '/#contact', label: 'Contact', plain: true }
+  { to: '/', label: 'Home', note: 'Front page' },
+  { to: '/cases', label: 'Case Files', note: 'Operations, labs & builds' },
+  { to: '/dispatches', label: 'Dispatches', note: 'Notes from the field' },
+  { to: '/docket', label: 'The Docket', note: 'Digital evidence in court' },
+  { to: '/about', label: 'About', note: 'Path, skills & credentials' },
+  { to: '/#contact', label: 'Contact', note: 'Open a line' }
 ]
 
-export function Header() {
-  const navCls = ({ isActive }) =>
-    isActive ? 'underline underline-offset-[6px] hover:opacity-70' : 'hover:opacity-70'
+const BAR = 'flex items-center justify-between gap-4 px-8 py-[18px] border-b border-line'
+const PILL = 'min-h-11 inline-flex items-center gap-3 px-4 border font-mono text-xs tracking-[0.14em] cursor-pointer transition-colors'
+
+// Three bars that fold into an X.
+function Burger({ open }) {
+  const bar = 'absolute left-0 h-[2px] w-[18px] bg-current transition-transform duration-300'
   return (
-    <header className="flex flex-wrap items-center justify-between gap-4 px-8 py-[22px] text-[15px] border-b border-line">
-      <Link to="/" className="text-[17px] font-black tracking-[0.02em] hover:opacity-70">
-        CKD
-      </Link>
-      <nav aria-label="Main" className="flex flex-wrap gap-x-7 gap-y-2">
-        {NAV.map((l) =>
-          l.plain ? (
-            <Link key={l.to} to={l.to} className="hover:opacity-70">
-              {l.label}
+    <span className="relative w-[18px] h-3" aria-hidden="true">
+      <span className={`${bar} top-0 ${open ? 'translate-y-[5px] rotate-45' : ''}`} />
+      <span className={`${bar} top-[5px] ${open ? 'scale-x-0' : ''}`} />
+      <span className={`${bar} top-[10px] ${open ? '-translate-y-[5px] -rotate-45' : ''}`} />
+    </span>
+  )
+}
+
+export function Header() {
+  const { pathname, key } = useLocation()
+  const [openAt, setOpenAt] = useState(null) // the location the menu was opened on
+  const open = openAt === key // any navigation, back/forward included, closes it
+  const close = useCallback(() => setOpenAt(null), [])
+  const button = useRef(null)
+
+  return (
+    <>
+      <header className={BAR}>
+        <Link to="/" className="text-[17px] font-black tracking-[0.02em] hover:opacity-70" aria-label="CKD, home">
+          CKD
+        </Link>
+        <div className="flex gap-2">
+          {pathname !== '/' && (
+            <Link to="/" className={`${PILL} border-line-input hover:border-white`}>
+              <span aria-hidden="true">←</span> HOME
             </Link>
-          ) : (
-            <NavLink key={l.to} to={l.to} className={navCls}>
-              {l.label}
-            </NavLink>
-          )
-        )}
-      </nav>
-    </header>
+          )}
+          <button
+            ref={button}
+            type="button"
+            onClick={() => setOpenAt(key)}
+            aria-expanded={open}
+            aria-controls="site-menu"
+            className={`${PILL} bg-white text-black border-white hover:bg-red hover:border-red`}
+          >
+            MENU <Burger open={false} />
+          </button>
+        </div>
+      </header>
+      {open && <Menu onClose={close} returnTo={button} />}
+    </>
+  )
+}
+
+function Menu({ onClose, returnTo }) {
+  const { profile } = useSettings()
+  const { pathname } = useLocation()
+  const close = useRef(null)
+
+  // Lock the page behind, close on Escape, and hand focus back to the burger after.
+  useEffect(() => {
+    const back = returnTo.current
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    close.current?.focus()
+    const onKey = (e) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prev
+      window.removeEventListener('keydown', onKey)
+      back?.focus()
+    }
+  }, [onClose, returnTo])
+
+  const here = (to) => (to === '/' ? pathname === '/' : !to.includes('#') && pathname.startsWith(to))
+  const links = (profile.links || []).filter((l) => l.label && /^(https?:|mailto:)/i.test(l.url || ''))
+
+  return (
+    <div id="site-menu" role="dialog" aria-modal="true" aria-label="Site menu" className="menu-in fixed inset-0 z-50 bg-black text-white flex flex-col overflow-y-auto">
+      <div className={BAR}>
+        <Link to="/" onClick={onClose} className="text-[17px] font-black tracking-[0.02em] hover:opacity-70">
+          CKD
+        </Link>
+        <button ref={close} type="button" onClick={onClose} className={`${PILL} bg-red text-black border-red hover:bg-white hover:border-white`}>
+          CLOSE <Burger open />
+        </button>
+      </div>
+
+      <div className="flex-1 px-8 py-10 flex flex-wrap gap-x-16 gap-y-12">
+        <nav aria-label="Main" className="flex-[999_1_560px] min-w-0">
+          <div className="kicker pb-3 border-b-4 border-white">INDEX · {NAV.length} SECTIONS</div>
+          <ol className="m-0 p-0 list-none">
+            {NAV.map((l, n) => (
+              <li key={l.to} className="menu-item border-b border-line" style={{ animationDelay: `${60 + n * 45}ms` }}>
+                <Link
+                  to={l.to}
+                  onClick={onClose}
+                  aria-current={here(l.to) ? 'page' : undefined}
+                  className="group flex items-baseline gap-5 py-3.5 hover:text-red"
+                >
+                  <span className="w-8 shrink-0 font-mono text-xs text-fg-5 group-hover:text-red">{String(n + 1).padStart(2, '0')}</span>
+                  <span className="display text-[clamp(34px,6vw,76px)] leading-[0.95] tracking-[-0.045em] transition-transform duration-300 group-hover:translate-x-3">
+                    {l.label}
+                  </span>
+                  {here(l.to) && <span className="w-2.5 h-2.5 self-center rounded-full bg-red shrink-0" aria-label="(current page)" />}
+                  <span className="ml-auto hidden sm:block font-serif italic text-lg text-fg-4 group-hover:text-red">{l.note}</span>
+                  <span className="font-mono text-sm opacity-0 -translate-x-2 transition duration-300 group-hover:opacity-100 group-hover:translate-x-0" aria-hidden="true">→</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </nav>
+
+        <aside className="flex-[1_1_260px] flex flex-col gap-8 menu-item" style={{ animationDelay: '320ms' }}>
+          {profile.resume_url && (
+            <a href={profile.resume_url} target="_blank" rel="noreferrer" className="group block border border-white p-5 hover:bg-white hover:text-black">
+              <span className="kicker group-hover:text-black">THE RECORD</span>
+              <span className="mt-2 flex justify-between items-baseline display text-[30px] leading-none tracking-[-0.03em]">
+                Résumé <span className="font-mono text-sm font-normal">PDF ↗</span>
+              </span>
+            </a>
+          )}
+          <div>
+            <div className="kicker pb-3 border-b border-line">ON THE RECORD</div>
+            <a href={`mailto:${profile.email}`} className="block py-3 border-b border-line-soft font-mono text-sm hover:text-red">{profile.email}</a>
+            {links.map((l, i) => (
+              <a key={i} href={l.url} target="_blank" rel="noreferrer" className="flex justify-between py-3 border-b border-line-soft hover:text-red">
+                {l.label} <span aria-hidden="true">↗</span>
+              </a>
+            ))}
+          </div>
+          {profile.location && <p className="m-0 mt-auto font-serif italic text-fg-4">{profile.name} · {profile.location}</p>}
+        </aside>
+      </div>
+    </div>
   )
 }
 
@@ -92,7 +204,10 @@ export function Footer({ note }) {
 
 function FooterRow({ className = '', note, withLocation }) {
   const { profile } = useSettings()
-  const s = profile.socials || {}
+  // Named links from the Desk (Settings → Profile). Only web and mail links are shown.
+  const links = (profile.links || []).filter(
+    (l) => l.label && /^(https?:|mailto:)/i.test(l.url || '')
+  )
   return (
     <div className={`flex flex-wrap justify-between gap-7 text-sm text-fg-4 ${className}`}>
       <span>
@@ -101,8 +216,9 @@ function FooterRow({ className = '', note, withLocation }) {
         {note && ` · ${note}`}
       </span>
       <div className="flex flex-wrap gap-7">
-        {s.github && <a href={s.github} className="text-fg-4 hover:text-white">GitHub</a>}
-        {s.linkedin && <a href={s.linkedin} className="text-fg-4 hover:text-white">LinkedIn</a>}
+        {links.map((l, i) => (
+          <a key={i} href={l.url} target="_blank" rel="noreferrer" className="text-fg-4 hover:text-white">{l.label}</a>
+        ))}
         <a href={`mailto:${profile.email}`} className="text-fg-4 hover:text-white">{profile.email}</a>
         <Link to="/privacy" className="text-fg-4 hover:text-white">Privacy &amp; terms</Link>
       </div>

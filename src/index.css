@@ -67,6 +67,22 @@ select:focus-visible {
   }
 }
 
+/* Site menu: the sheet drops in, then the index rows rise one after another. */
+@keyframes menu-in {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes menu-item {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+.menu-in {
+  animation: menu-in 0.45s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.menu-item {
+  animation: menu-item 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
