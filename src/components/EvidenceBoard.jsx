@@ -1,5 +1,4 @@
 import React, { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { sameTool, toolsOf } from '../lib/data'
 
 /*
@@ -14,7 +13,8 @@ const W = 1000 // board width in SVG units (x is a percentage of this)
 
 const shared = (a, b) => toolsOf(a).filter((t) => toolsOf(b).some((u) => sameTool(t, u)))
 
-export default function EvidenceBoard({ cases }) {
+// `file` renders the picked case as a folder (the Case Files page passes its Folder).
+export default function EvidenceBoard({ cases, file }) {
   const [selId, setSel] = useState(null)
   const cols = Math.min(4, cases.length)
   const rows = Math.ceil(cases.length / cols)
@@ -83,37 +83,40 @@ export default function EvidenceBoard({ cases }) {
         </div>
       </div>
 
-      <aside className="flex-[1_1_300px] border border-white p-6 flex flex-col gap-4 min-h-[280px]" aria-live="polite">
+      <aside className="flex-[1_1_340px] min-w-0 flex flex-col gap-4" aria-live="polite">
         {sel ? (
           <>
-            <div className="font-mono text-xs tracking-[0.14em] text-red">
-              {sel.c.case_no} · {sel.c.type}
+            <div key={sel.c.id} className="menu-item">
+              {file(sel.c)}
             </div>
-            <div className="display text-[30px] leading-[0.95] tracking-[-0.03em]">{sel.c.title}</div>
-            <div className="kicker border-t border-line pt-3.5">CONNECTED BY RED STRING</div>
-            {links.length ? (
-              links.map((p) => (
-                <div key={p.c.id} className="flex justify-between gap-3 py-2 border-b border-line-soft text-[15px]">
-                  <span>
-                    <b>{p.c.case_no}</b> {p.c.title}
-                  </span>
-                  <span className="font-mono text-[11px] text-red text-right">{shared(p.c, sel.c).join(' · ')}</span>
-                </div>
-              ))
-            ) : (
-              <p className="m-0 font-serif italic text-lg text-fg-4">A lone file: no tool in common with the others yet.</p>
-            )}
-            <Link to={`/cases/${sel.c.slug}`} className="mt-auto min-h-12 inline-flex items-center justify-center bg-white text-black font-extrabold hover:opacity-85">
-              Open {sel.c.case_no} →
-            </Link>
+            <div className="border border-line p-5 flex flex-col">
+              <div className="kicker mb-2">CONNECTED BY RED STRING</div>
+              {links.length ? (
+                links.map((p) => (
+                  <button
+                    key={p.c.id}
+                    type="button"
+                    onClick={() => setSel(p.c.id)}
+                    className="flex justify-between gap-3 py-2.5 border-0 border-b border-line-soft last:border-b-0 bg-transparent text-white text-left text-[15px] cursor-pointer hover:text-red"
+                  >
+                    <span>
+                      <b>{p.c.case_no}</b> {p.c.title}
+                    </span>
+                    <span className="font-mono text-[11px] text-red text-right">{shared(p.c, sel.c).join(' · ')}</span>
+                  </button>
+                ))
+              ) : (
+                <p className="m-0 font-serif italic text-lg text-fg-4">A lone file: no tool in common with the others yet.</p>
+              )}
+            </div>
           </>
         ) : (
-          <>
+          <div className="border border-white p-6 flex flex-col gap-4 min-h-[280px]">
             <div className="kicker">NOTHING PULLED YET</div>
             <p className="m-0 font-serif text-[22px] leading-[1.45] text-fg-2">
-              Pick a file on the board. The string lights up every case that shares a tool with it.
+              Pick a file on the board. Its folder opens here, and the string lights up every case that shares a tool with it.
             </p>
-          </>
+          </div>
         )}
       </aside>
     </section>

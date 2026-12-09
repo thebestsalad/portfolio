@@ -146,7 +146,7 @@ export default function CaseFiles() {
           ))}
         </section>
       )}
-      {view === 'BOARD' && shown.length > 0 && <EvidenceBoard cases={shown} />}
+      {view === 'BOARD' && shown.length > 0 && <EvidenceBoard cases={shown} file={(c) => <Folder c={c} tab="left-0" compact />} />}
 
       <Footer />
     </>
@@ -165,7 +165,7 @@ const ToolChip = ({ on, onClick, children }) => (
 )
 
 // A manila-style folder: tab, a sheet that slides up on hover, and the cover.
-function Folder({ c, tab }) {
+function Folder({ c, tab, compact = false }) {
   const ease = 'transition-transform duration-300 ease-out'
   return (
     // Back to front: tab (z-1), sheet (z-2), folder cover (z-3). `isolate` keeps these z's inside the card.
@@ -188,9 +188,9 @@ function Folder({ c, tab }) {
           <span className="h-[3px] w-[68%] bg-black/15" />
         </div>
       </div>
-      <div className={`relative z-[3] bg-panel rounded-[0_6px_6px_6px] shadow-[inset_0_0_0_1px_#333,0_14px_30px_rgba(0,0,0,.45)] p-[22px] min-h-[300px] flex flex-col gap-3.5 ${ease} group-hover:translate-y-1 group-focus-visible:translate-y-1`}>
+      <div className={`relative z-[3] bg-panel rounded-[0_6px_6px_6px] shadow-[inset_0_0_0_1px_#333,0_14px_30px_rgba(0,0,0,.45)] ${compact ? 'p-[18px] min-h-[240px]' : 'p-[22px] min-h-[300px]'} flex flex-col gap-3.5 ${ease} group-hover:translate-y-1 group-focus-visible:translate-y-1`}>
         <div className="bg-white text-black px-3.5 py-2.5 font-mono text-[13px] leading-[1.6] flex justify-between gap-3">
-          <span>
+          <span className="shrink-0 whitespace-nowrap">
             CASE NO. <b>{c.case_no}</b>
             <br />
             TYPE <b>{c.type}</b>
@@ -205,8 +205,8 @@ function Folder({ c, tab }) {
             )}
           </span>
         </div>
-        <h2 className="mt-1 mb-0 display text-[26px] leading-[0.98] tracking-[-0.03em]">{c.title}</h2>
-        <p className="m-0 font-mono text-sm leading-[1.6] text-fg-3">{c.summary}</p>
+        <h2 className={`mt-1 mb-0 display ${compact ? 'text-[22px]' : 'text-[26px]'} leading-[0.98] tracking-[-0.03em]`}>{c.title}</h2>
+        <p className={`m-0 font-mono text-sm leading-[1.6] text-fg-3 ${compact ? 'line-clamp-4' : ''}`}>{c.summary}</p>
         <div className="mt-auto flex justify-between items-end gap-3">
           <span className="font-mono text-[11px] tracking-[0.1em] border-b-2 border-white pb-0.5">OPEN FILE →</span>
           <Stamp status={c.status} className="text-[15px]" />
