@@ -61,7 +61,7 @@ export default function CaseFiles() {
                   aria-pressed={t === filter}
                   className={`min-h-10 px-3.5 border border-line-input inline-flex items-center gap-2 cursor-pointer ${toggle(t === filter)}`}
                 >
-                  <span className="w-2 h-2" style={{ background: TAG_COLORS[t] || 'rgb(var(--c-fg))' }} aria-hidden="true" />
+                  {t !== 'ALL' && <span className="w-2 h-2" style={{ background: TAG_COLORS[t] || 'rgb(var(--c-fg))' }} aria-hidden="true" />}
                   {t}
                 </button>
               ))}
@@ -86,13 +86,15 @@ export default function CaseFiles() {
             </div>
           </div>
           {tools.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by tool">
-              <span className="mr-1.5 tracking-[0.12em] text-fg-5">TOOL</span>
-              {tools.map(({ tool: t, count }) => (
-                <ToolChip key={t} on={!!tool && sameTool(t, tool)} onClick={() => pickTool(t)}>
-                  {t} <span className="opacity-60">{count}</span>
-                </ToolChip>
-              ))}
+            <div className="flex items-start gap-3" role="group" aria-label="Filter by tool">
+              <span className="shrink-0 leading-9 tracking-[0.12em] text-fg-5">TOOL</span>
+              <div className="flex flex-wrap gap-1.5">
+                {tools.map(({ tool: t, count }) => (
+                  <ToolChip key={t} on={!!tool && sameTool(t, tool)} onClick={() => pickTool(t)}>
+                    {t} <span className="opacity-60">{count}</span>
+                  </ToolChip>
+                ))}
+              </div>
             </div>
           )}
         </div>
