@@ -6,6 +6,7 @@ import EvidenceBoard from '../components/EvidenceBoard'
 import { useTitle } from '../lib/settings'
 
 const TYPES = ['RED', 'BLUE', 'DFIR', 'HW', 'BUILD']
+const TOOL_LIMIT = 6 // tools shown before "+N MORE"
 const TAB_LEFT = ['left-0', 'left-10', 'left-[90px]'] // staggered folder tabs
 const toggle = (on) => (on ? 'bg-white text-black' : 'bg-transparent text-white hover:bg-white/10')
 
@@ -13,6 +14,7 @@ export default function CaseFiles() {
   useTitle('Case Files')
   const [cases, setCases] = useState(null)
   const [view, setView] = useState('FOLDERS')
+  const [allTools, setAllTools] = useState(false)
   const [params, setParams] = useSearchParams()
   const filter = params.get('type') || 'ALL'
   const tool = params.get('tool') || ''
@@ -24,6 +26,8 @@ export default function CaseFiles() {
   const list = cases || []
   const types = TYPES.filter((t) => list.some((c) => c.type === t)) // only offer filters that match something
   const tools = toolIndex(list)
+  // Most-used first; the picked tool stays visible even when it's past the cut.
+  const toolsShown = allTools ? tools : tools.filter((x, i) => i < TOOL_LIMIT || (tool && sameTool(x.tool, tool)))
   const shown = list.filter((c) => (filter === 'ALL' || c.type === filter) && (!tool || toolsOf(c).some((t) => sameTool(t, tool))))
   const set = (k, v) => {
     const next = new URLSearchParams(params)
@@ -89,11 +93,21 @@ export default function CaseFiles() {
             <div className="flex items-start gap-3" role="group" aria-label="Filter by tool">
               <span className="shrink-0 leading-9 tracking-[0.12em] text-fg-5">TOOL</span>
               <div className="flex flex-wrap gap-1.5">
-                {tools.map(({ tool: t, count }) => (
+                {toolsShown.map(({ tool: t, count }) => (
                   <ToolChip key={t} on={!!tool && sameTool(t, tool)} onClick={() => pickTool(t)}>
                     {t} <span className="opacity-60">{count}</span>
                   </ToolChip>
                 ))}
+                {tools.length > TOOL_LIMIT && (
+                  <button
+                    type="button"
+                    onClick={() => setAllTools(!allTools)}
+                    aria-expanded={allTools}
+                    className="min-h-9 px-2.5 font-mono text-[11px] tracking-[0.08em] text-fg-4 bg-transparent border border-dashed border-line-input cursor-pointer hover:text-red hover:border-red"
+                  >
+                    {allTools ? 'LESS −' : `+${tools.length - toolsShown.length} MORE`}
+                  </button>
+                )}
               </div>
             </div>
           )}
