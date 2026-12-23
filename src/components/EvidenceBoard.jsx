@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { sameTool, toolsOf } from '../lib/data'
+import { sameTool, toolsBrief, toolsOf } from '../lib/data'
 
 /*
   Case files pinned on a board, joined by red string wherever two share a tool (from each case's
@@ -85,7 +85,7 @@ export default function EvidenceBoard({ cases, file }) {
                   <span style={{ color: INK[p.c.type] }}>■ {p.c.type}</span>
                 </span>
                 <span className="display text-[17px] leading-[1.05] tracking-[-0.02em]">{p.c.title}</span>
-                {p.c.tools && <span className="font-mono text-[10px] text-ink/70">{toolsOf(p.c).join(' · ')}</span>}
+                {p.c.tools && <span className="font-mono text-[10px] text-ink/70">{toolsBrief(p.c, 2)}</span>}
               </button>
             )
           })}

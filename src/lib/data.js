@@ -121,6 +121,11 @@ export const FALLBACK = { labs: [], dispatches: [], matters: [], ...SEED, ...sna
 // Case-file type colours (dots, labels, filters).
 // A case's Tools field ("Sliver · SSH tunneling") as separate tools, for filters, the board and About.
 export const toolsOf = (c) => (c?.tools || '').split(/\s*[·•,;|]\s*/).map((t) => t.trim()).filter(Boolean)
+// "A · B · C +4": the first n tools, then how many more. Cards show this; the case page lists them all.
+export const toolsBrief = (c, n = 3) => {
+  const all = toolsOf(c)
+  return all.slice(0, n).join(' · ') + (all.length > n ? ` +${all.length - n}` : '')
+}
 export const sameTool = (a, b) => a.toLowerCase() === b.toLowerCase()
 // Every tool across the cases, most used first: [{ tool, count }]
 export function toolIndex(cases) {

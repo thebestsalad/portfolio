@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { getCases, sameTool, TAG_COLORS, toolIndex, toolsOf } from '../lib/data'
+import { getCases, sameTool, TAG_COLORS, toolIndex, toolsBrief, toolsOf } from '../lib/data'
 import { Footer, Stamp } from '../components/ui'
 import EvidenceBoard from '../components/EvidenceBoard'
 import { useTitle } from '../lib/settings'
@@ -146,11 +146,12 @@ export default function CaseFiles() {
                 <h3 className="m-0 display text-[26px] leading-none tracking-[-0.03em]">{c.title}</h3>
               </Link>
               <span className="flex-[2_1_220px] flex flex-wrap gap-1.5">
-                {toolsOf(c).map((t) => (
+                {toolsOf(c).sort((a, b) => (tool ? sameTool(b, tool) - sameTool(a, tool) : 0)).slice(0, 3).map((t) => ( // picked tool first
                   <ToolChip key={t} on={!!tool && sameTool(t, tool)} onClick={() => pickTool(t)}>
                     {t}
                   </ToolChip>
                 ))}
+                {toolsOf(c).length > 3 && <span className="self-center font-mono text-[11px] text-fg-4">+{toolsOf(c).length - 3}</span>}
               </span>
               <span className="flex-[0_0_80px] font-mono text-[11px] tracking-[0.1em]" style={{ color: TAG_COLORS[c.type] }}>
                 ■ {c.type}
@@ -211,18 +212,11 @@ function Folder({ c, tab, compact = false }) {
             <br />
             TYPE <b>{c.type}</b>
           </span>
-          <span className="text-right">
-            {c.tools}
-            {c.opened && (
-              <>
-                <br />
-                OPENED {c.opened}
-              </>
-            )}
-          </span>
+          {c.opened && <span className="text-right">OPENED {c.opened}</span>}
         </div>
         <h2 className={`mt-1 mb-0 display ${compact ? 'text-[22px]' : 'text-[26px]'} leading-[0.98] tracking-[-0.03em]`}>{c.title}</h2>
         <p className={`m-0 font-mono text-sm leading-[1.6] text-fg-3 ${compact ? 'line-clamp-4' : ''}`}>{c.summary}</p>
+        {c.tools && <p className="m-0 font-mono text-[11px] tracking-[0.06em] text-fg-4 truncate">TOOLS {toolsBrief(c)}</p>}
         <div className="mt-auto flex justify-between items-end gap-3">
           <span className="font-mono text-[11px] tracking-[0.1em] border-b-2 border-white pb-0.5">OPEN FILE →</span>
           <Stamp status={c.status} className="text-[15px]" />
